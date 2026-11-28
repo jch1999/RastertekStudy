@@ -2,6 +2,7 @@
 # Object files
 *.o
 *.obj
+!ModelConverter/data/*.obj
 
 # Precompiled Headers
 *.gch
