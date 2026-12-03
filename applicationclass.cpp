@@ -13,12 +13,15 @@ ApplicationClass::ApplicationClass()
 	m_Light = 0;
 	m_ShaderManager = 0;
 	
-	m_Font = 0;
-	m_RenderCountString = 0;
+	// m_Font = 0;
+	// m_RenderCountString = 0;
 	m_ModelList = 0;
-	m_Timer = 0;
-	m_Position = 0;
-	m_Frustum = 0;
+	// m_Timer = 0;
+	// m_Position = 0;
+	// m_Frustum = 0;
+	
+	m_RenderTexture = 0;
+	m_DisplayPlane = 0;
 }
 
 
@@ -62,7 +65,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Camera->GetViewMatrix(m_baseViewMatrix);
 	
 	// 도델 파일 이름을 설정한다.
-	strcpy_s(modelFileName, "data/sphere.txt");
+	strcpy_s(modelFileName, "data/cube.txt");
 	
 	// file name of the textures를 설정한다.
 	strcpy_s(textureFileName1, "data/stone01.tga");
@@ -95,7 +98,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 		return false;
 	}
 	
-	// 폰트 객체를 생성하고 초기화한다.
+	/*// 폰트 객체를 생성하고 초기화한다.
 	m_Font = new FontClass;
 
 	result = m_Font->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), 0);
@@ -114,13 +117,13 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	if(!result)
 	{
 		return false;
-	}
+	}*/
 	
 	// model list 객체를 생성하고 초기화한다.
 	m_ModelList = new ModelListClass;
-	m_ModelList->Initialize(25);
+	m_ModelList->Initialize(1);
 	
-	// timer 객체를 생성하고 초기화한다.
+	/*// timer 객체를 생성하고 초기화한다.
 	m_Timer = new TimerClass;
 
 	result = m_Timer->Initialize();
@@ -133,14 +136,31 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Position = new PositionClass;
 	
 	// frustum class 객체를 생성한다.
-	m_Frustum = new FrustumClass;
+	m_Frustum = new FrustumClass;*/
 	
+	// render to texture 객체를 생성하고 초기화한다.
+	m_RenderTexture = new RenderTextureClass;
+
+	result = m_RenderTexture->Initialize(m_Direct3D->GetDevice(), 256, 256, SCREEN_DEPTH, SCREEN_NEAR, 1);
+	if(!result)
+	{
+		return false;
+	}
+	
+	// display plane 객체를 생성하고 초기화한다.
+	m_DisplayPlane = new DisplayPlaneClass;
+
+	result = m_DisplayPlane->Initialize(m_Direct3D->GetDevice(), 1.0f, 1.0f);
+	if(!result)
+	{
+		return false;
+	}
 	return true;
 }
 
 void ApplicationClass::Shutdown()
 {
-	// frustum class 객체를 해제한다.
+	/*// frustum class 객체를 해제한다.
 	if(m_Frustum)
 	{
 		delete m_Frustum;
@@ -166,6 +186,21 @@ void ApplicationClass::Shutdown()
 		m_Font->Shutdown();
 		delete m_Font;
 		m_Font = 0;
+	}*/
+	// display plane 객체를 해제한다.
+	if(m_DisplayPlane)
+	{
+		m_DisplayPlane->Shutdown();
+		delete m_DisplayPlane;
+		m_DisplayPlane = 0;
+	}
+	
+	// render to texture 객체를 해제한다.
+	if(m_RenderTexture)
+	{
+		m_RenderTexture->Shutdown();
+		delete m_RenderTexture;
+		m_RenderTexture = 0;
 	}
 	
 	// model list 객체를 해제한다.
@@ -176,13 +211,13 @@ void ApplicationClass::Shutdown()
 		m_ModelList = 0;
 	}
 
-	// text objects for the render count string를 해제한다.
+	/*// text objects for the render count string를 해제한다.
 	if(m_RenderCountString)
 	{
 		m_RenderCountString->Shutdown();
 		delete m_RenderCountString;
 		m_RenderCountString = 0;
-	}
+	}*/
 	
 	// shader manager 객체를 해제한다.
 	if(m_ShaderManager)
@@ -227,10 +262,11 @@ void ApplicationClass::Shutdown()
 
 bool ApplicationClass::Frame(InputClass* Input)
 {
-	float rotationY;
+	static float rotation = 0.0f;
+	// float rotationY;
 	bool result, keyDown;
 	
-	m_Timer->Frame();
+	// m_Timer->Frame();
 	
 	// 사용자가 종료를 원해 ESC를 눌렀는지 확인한다.
 	if(Input->IsEscapePressed())
@@ -239,22 +275,36 @@ bool ApplicationClass::Frame(InputClass* Input)
 	}
 	
 	// frame time for calculating the updated position를 설정한다.
-	m_Position->SetFrameTime(m_Timer->GetTime());
+	// m_Position->SetFrameTime(m_Timer->GetTime());
 	
 	// 좌우 방향키가 눌렸는지 확인하고, 눌렸으면 카메라를 그에 맞게 회전한다.
 	keyDown = Input->IsLeftArrowPressed();
-	m_Position->TurnLeft(keyDown);
+	// m_Position->TurnLeft(keyDown);
 
 	keyDown = Input->IsRightArrowPressed();
-	m_Position->TurnRight(keyDown);
+	// m_Position->TurnRight(keyDown);
 	
 	// current view point rotation를 얻는다.
-	m_Position->GetRotation(rotationY);
+	// m_Position->GetRotation(rotationY);
 
 	// rotation of the camera를 설정한다.
-	m_Camera->SetRotation(0.0f, rotationY, 0.0f);
-	m_Camera->Render();
+	// m_Camera->SetRotation(0.0f, rotationY, 0.0f);
+	// m_Camera->Render();
 	
+	// 큐브 회전값을 매 프레임 갱신.
+	rotation -= 0.0174532925f * 0.25f;
+	if(rotation < 0.0f)
+	{
+		rotation += 360.0f;
+	}
+	
+	// scene to a render texture를 렌더링한다.
+	result = RenderSceneToTexture(rotation);
+	if(!result)
+	{
+		return false;
+	}
+
 	result = Render();
 	if (!result)
 	{
@@ -268,14 +318,16 @@ bool ApplicationClass::Frame(InputClass* Input)
 bool ApplicationClass::Render(/*float rotation*/)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;//, rotateMatrix, translateMatrix;
-	float positionX, positionY, positionZ, radius;
-	int modelCount, renderCount, i;
+	// float positionX, positionY, positionZ, radius;
+	// int modelCount, renderCount, i;
 	bool renderModel, result;
 	
 	// 씬 시작을 위해 버퍼 비우기
 	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
 	
+	// position of the camera for viewing the display planes with the render textures on them를 설정한다.
 	// 카메라 위치에 기반해서 뷰 행렬 생성하기
+	m_Camera->SetPosition(0.0f, 0.0f, -10.0f);
 	m_Camera->Render();
 	
 	// 카메라와 d3d 객체에서 world, view, projection, ortho 행렬 가져오기
@@ -284,7 +336,42 @@ bool ApplicationClass::Render(/*float rotation*/)
 	m_Direct3D->GetProjectionMatrix(projectionMatrix);
 	m_Direct3D->GetOrthoMatrix(orthoMatrix);
 	
-	// 뷰 프러스텀을 구성한다.
+	// 행렬 설정 — 상단 디스플레이 평면.
+	worldMatrix = XMMatrixTranslation(0.0f, 1.5f, 0.0f);
+	// display plane using the texture shader and the render texture resource를 렌더링한다.
+	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
+
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
+	if (!result)
+	{
+		return false;
+	}
+	
+	// 행렬 설정 — 좌하단 디스플레이 평면.
+	worldMatrix = XMMatrixTranslation(-1.5f, -1.5f, 0.0f);
+
+	// display plane using the texture shader and the render texture resource를 렌더링한다.
+	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
+
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
+	if(!result)
+	{
+		return false;
+	}
+	
+	// 행렬 설정 — 우하단 디스플레이 평면.
+	worldMatrix = XMMatrixTranslation(1.5f, -1.5f, 0.0f);
+
+	// display plane using the texture shader and the render texture resource를 렌더링한다.
+	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
+
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
+	if(!result)
+	{
+		return false;
+	}
+	
+	/*// 뷰 프러스텀을 구성한다.
 	m_Frustum->ConstructFrustum(viewMatrix, projectionMatrix, SCREEN_DEPTH);
 	
 	// 렌더될 모델의 개수를 얻는다
@@ -353,13 +440,14 @@ bool ApplicationClass::Render(/*float rotation*/)
 	// 2D 렌더링이 완료되었으니 Z 버퍼를 키고 알파 블렌딩을 끈다.
 	m_Direct3D->TurnZBufferOn();
 	m_Direct3D->DisableAlphaBlending();
-	
+	*/
 	// 씬에 랜더된 씬을 투영하기
 	m_Direct3D->EndScene();
 
 	return true;
 }
 
+/*
 bool ApplicationClass::UpdateRenderCountString(int renderCount)
 {
 	char tempString[16], finalString[32];
@@ -372,12 +460,50 @@ bool ApplicationClass::UpdateRenderCountString(int renderCount)
 	strcpy_s(finalString, "Render Count: ");
 	strcat_s(finalString, tempString);
 
-	// 새 문자열 정보로 문장 정점 버퍼를 갱신한다.
+	/#1#/ 새 문자열 정보로 문장 정점 버퍼를 갱신한다.
 	result = m_RenderCountString->UpdateText(m_Direct3D->GetDeviceContext(), m_Font, finalString, 10, 10, 1.0f, 1.0f, 1.0f);
 	if(!result)
 	{
 		return false;
-	}
+	}#1#
 
+	return true;
+}
+*/
+
+bool ApplicationClass::RenderSceneToTexture(float rotation)
+{
+	XMMATRIX worldMatrix, viewMatrix, projectionMatrix;
+	bool result;
+	
+	// 렌더 타깃을 렌더 텍스처로 설정하고 지운다.
+	m_RenderTexture->SetRenderTarget(m_Direct3D->GetDeviceContext());
+	m_RenderTexture->ClearRenderTarget(m_Direct3D->GetDeviceContext(),0.0f, 0.5f, 1.0f, 1.0f);
+	
+	// 큐브를 바라볼 카메라의 위치를 설정한다.
+	m_Camera->SetPosition(0.0f, 0.0f, -5.0f);
+	m_Camera->Render();
+	
+	// 행렬들을 가져온다.
+	m_Direct3D->GetWorldMatrix(worldMatrix);
+	m_Camera->GetViewMatrix(viewMatrix);
+	m_RenderTexture->GetProjectionMatrix(projectionMatrix);
+	
+	// 큐브가 회전하도록 회전 값으로 월드 행렬을 회전시킨다.
+	worldMatrix = XMMatrixRotationY(rotation);
+	
+	// 텍스처 셰이더를 사용해 모델을 렌더링한다.
+	m_Model->Render(m_Direct3D->GetDeviceContext());
+	
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0));
+	if (!result)
+	{
+		return false;
+	}
+	
+	// 렌더 타깃을 더 이상 렌더 투 텍스처가 아니라 원래 백버퍼로 되돌린다. 그리고 뷰포트도 원래대로 되돌린다.
+	m_Direct3D->SetBackBufferRenderTarget();
+	m_Direct3D->ResetViewport();
+	
 	return true;
 }
