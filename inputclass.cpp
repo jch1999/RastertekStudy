@@ -41,7 +41,10 @@ bool InputClass::Initialize(HINSTANCE hinstance, HWND hwnd, int screenWidth, int
 	// 화면상의 마우스 위치를 초기화한다.
 	m_mouseX = 0;
 	m_mouseY = 0;
-
+	
+	ZeroMemory(m_keyboardState, sizeof(m_keyboardState));
+	ZeroMemory(&m_mouseState, sizeof(m_mouseState));
+	
 	// 메인 다이렉트 인풋 인터페이스를 초기화한다.
 	result = DirectInput8Create(hinstance, DIRECTINPUT_VERSION, IID_IDirectInput8, (void**)&m_directInput, NULL);
 	if(FAILED(result))

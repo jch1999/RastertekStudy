@@ -14,7 +14,7 @@
 #include "shadermanagerclass.h"
 #include "fontclass.h"
 #include "textclass.h"
-#include "modellistclass.h"
+// #include "modellistclass.h"
 #include "timerclass.h"
 #include "positionclass.h"
 #include "frustumclass.h"
@@ -50,9 +50,9 @@ public:
 	bool Frame(InputClass*);
 
 private:
-	bool Render(/*float*/);
+	bool Render(float, float);
 	// bool UpdateRenderCountString(int);
-	bool RenderSceneToTexture(float);
+	// bool RenderSceneToTexture(float);
 
 private:
 	D3DClass* m_Direct3D;
@@ -63,11 +63,12 @@ private:
 	// FontClass* m_Font;
 	
 	// TextClass* m_RenderCountString;
-	ModelListClass* m_ModelList;
+	// ModelListClass* m_ModelList;
 	// TimerClass* m_Timer;
 	// PositionClass* m_Position;
 	// FrustumClass* m_Frustum;
 	XMMATRIX m_baseViewMatrix;
-	RenderTextureClass* m_RenderTexture;
-	DisplayPlaneClass* m_DisplayPlane;
+	// RenderTextureClass* m_RenderTexture;
+	// DisplayPlaneClass* m_DisplayPlane;
+	float m_modelPositionZ;
 };

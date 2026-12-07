@@ -1,0 +1,41 @@
+////////////////////////////////////////////////////////////////////////////////
+// Filename: fog.ps
+////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////
+// GLOBALS //
+/////////////
+Texture2D shaderTexture : register(t0);
+SamplerState SampleType : register(s0);
+
+//////////////
+// TYPEDEFS //
+//////////////
+struct PixelInputType
+{
+	float4 position : SV_POSITION;
+	float2 tex : TEXCOORD0;
+	float fogFactor : FOG;
+};
+
+////////////////////////////////////////////////////////////////////////////////
+// Pixel Shader
+////////////////////////////////////////////////////////////////////////////////
+float4 FogPixelShader(PixelInputType input) : SV_TARGET
+{
+    float4 textureColor;
+    float4 fogColor;
+    float4 finalColor;
+    
+    // 이 텍스처 좌표 위치에서 샘플러로 텍스쳐의 픽셀 색을 샘플링한다.
+    textureColor = shaderTexture.Sample(SampleType, input.tex);
+    
+    // 안개색을 회색으로 설정한다.
+    fogColor = float4(0.5f, 0.5f, 0.5f, 1.0f);
+    
+    // 안개 효과 식을 사용해 최종 색을 계산한다.
+    finalColor = input.fogFactor * textureColor + (1.0 - input.fogFactor) * fogColor;
+    
+    return finalColor;
+}

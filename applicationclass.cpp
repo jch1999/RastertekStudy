@@ -15,13 +15,15 @@ ApplicationClass::ApplicationClass()
 	
 	// m_Font = 0;
 	// m_RenderCountString = 0;
-	m_ModelList = 0;
+	m_Model = 0;
+	// m_ModelList = 0;
 	// m_Timer = 0;
 	// m_Position = 0;
 	// m_Frustum = 0;
 	
-	m_RenderTexture = 0;
-	m_DisplayPlane = 0;
+	// m_RenderTexture = 0;
+	// m_DisplayPlane = 0;
+	m_modelPositionZ = 0.0f;
 }
 
 
@@ -119,9 +121,9 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 		return false;
 	}*/
 	
-	// model list 객체를 생성하고 초기화한다.
+	/*// model list 객체를 생성하고 초기화한다.
 	m_ModelList = new ModelListClass;
-	m_ModelList->Initialize(1);
+	m_ModelList->Initialize(1);*/
 	
 	/*// timer 객체를 생성하고 초기화한다.
 	m_Timer = new TimerClass;
@@ -138,7 +140,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	// frustum class 객체를 생성한다.
 	m_Frustum = new FrustumClass;*/
 	
-	// render to texture 객체를 생성하고 초기화한다.
+	/*// render to texture 객체를 생성하고 초기화한다.
 	m_RenderTexture = new RenderTextureClass;
 
 	result = m_RenderTexture->Initialize(m_Direct3D->GetDevice(), 256, 256, SCREEN_DEPTH, SCREEN_NEAR, 1);
@@ -154,7 +156,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	if(!result)
 	{
 		return false;
-	}
+	}*/
 	return true;
 }
 
@@ -187,7 +189,7 @@ void ApplicationClass::Shutdown()
 		delete m_Font;
 		m_Font = 0;
 	}*/
-	// display plane 객체를 해제한다.
+	/*// display plane 객체를 해제한다.
 	if(m_DisplayPlane)
 	{
 		m_DisplayPlane->Shutdown();
@@ -201,15 +203,15 @@ void ApplicationClass::Shutdown()
 		m_RenderTexture->Shutdown();
 		delete m_RenderTexture;
 		m_RenderTexture = 0;
-	}
+	}*/
 	
-	// model list 객체를 해제한다.
+	/*// model list 객체를 해제한다.
 	if(m_ModelList)
 	{
 		m_ModelList->Shutdown();
 		delete m_ModelList;
 		m_ModelList = 0;
-	}
+	}*/
 
 	/*// text objects for the render count string를 해제한다.
 	if(m_RenderCountString)
@@ -280,10 +282,19 @@ bool ApplicationClass::Frame(InputClass* Input)
 	// 좌우 방향키가 눌렸는지 확인하고, 눌렸으면 카메라를 그에 맞게 회전한다.
 	keyDown = Input->IsLeftArrowPressed();
 	// m_Position->TurnLeft(keyDown);
-
+	if (keyDown)
+	{
+		m_modelPositionZ -= 0.05f;
+		keyDown = false;
+	}
+	
 	keyDown = Input->IsRightArrowPressed();
 	// m_Position->TurnRight(keyDown);
-	
+	if (keyDown)
+	{
+		m_modelPositionZ += 0.05f;
+		keyDown = false;
+	}
 	// current view point rotation를 얻는다.
 	// m_Position->GetRotation(rotationY);
 
@@ -298,14 +309,14 @@ bool ApplicationClass::Frame(InputClass* Input)
 		rotation += 360.0f;
 	}
 	
-	// scene to a render texture를 렌더링한다.
+	/*// scene to a render texture를 렌더링한다.
 	result = RenderSceneToTexture(rotation);
 	if(!result)
 	{
 		return false;
-	}
+	}*/
 
-	result = Render();
+	result = Render(rotation, m_modelPositionZ);
 	if (!result)
 	{
 		return false;
@@ -315,15 +326,30 @@ bool ApplicationClass::Frame(InputClass* Input)
 }
 
 
-bool ApplicationClass::Render(/*float rotation*/)
+bool ApplicationClass::Render(float rotation, float modelPositionZ)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;//, rotateMatrix, translateMatrix;
 	// float positionX, positionY, positionZ, radius;
 	// int modelCount, renderCount, i;
+	float fogColor, fogStart, fogEnd, fogDensity;
+	FogMode fogMode;
 	bool renderModel, result;
+	XMMATRIX rotationMatrix;
+	XMMATRIX translationMatrix;
+	
+	// 안개색을 회색으로 설정한다.
+	fogColor = 0.5f;
+	
+	// 안개의 시작과 끝을 설정한다.
+	fogStart = 5.0f;
+	fogEnd = 20.0f;
+	
+	// 안개 밀도와 모드를 설정한다.
+	fogDensity = 0.1f;
+	fogMode = FogMode::ExponentialSquared;
 	
 	// 씬 시작을 위해 버퍼 비우기
-	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
+	m_Direct3D->BeginScene(fogColor, fogColor, fogColor, 1.0f);
 	
 	// position of the camera for viewing the display planes with the render textures on them를 설정한다.
 	// 카메라 위치에 기반해서 뷰 행렬 생성하기
@@ -336,37 +362,22 @@ bool ApplicationClass::Render(/*float rotation*/)
 	m_Direct3D->GetProjectionMatrix(projectionMatrix);
 	m_Direct3D->GetOrthoMatrix(orthoMatrix);
 	
-	// 행렬 설정 — 상단 디스플레이 평면.
+	// 큐브 회전 및 이동
+	rotationMatrix = XMMatrixRotationY(rotation);
+	translationMatrix = XMMatrixTranslation(0.0f, 0.0f, modelPositionZ);
+
+	worldMatrix = rotationMatrix * translationMatrix;
+	
+	/*// 행렬 설정 — 상단 디스플레이 평면.
 	worldMatrix = XMMatrixTranslation(0.0f, 1.5f, 0.0f);
 	// display plane using the texture shader and the render texture resource를 렌더링한다.
 	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
-
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
+	*/
+	m_Model->Render(m_Direct3D->GetDeviceContext());
+	
+	result = m_ShaderManager->RenderFogShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
+		fogStart, fogEnd, fogDensity, fogMode);
 	if (!result)
-	{
-		return false;
-	}
-	
-	// 행렬 설정 — 좌하단 디스플레이 평면.
-	worldMatrix = XMMatrixTranslation(-1.5f, -1.5f, 0.0f);
-
-	// display plane using the texture shader and the render texture resource를 렌더링한다.
-	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
-
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
-	if(!result)
-	{
-		return false;
-	}
-	
-	// 행렬 설정 — 우하단 디스플레이 평면.
-	worldMatrix = XMMatrixTranslation(1.5f, -1.5f, 0.0f);
-
-	// display plane using the texture shader and the render texture resource를 렌더링한다.
-	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
-
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_DisplayPlane->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_RenderTexture->GetShaderResourceView());
-	if(!result)
 	{
 		return false;
 	}
@@ -471,6 +482,7 @@ bool ApplicationClass::UpdateRenderCountString(int renderCount)
 }
 */
 
+/*
 bool ApplicationClass::RenderSceneToTexture(float rotation)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix;
@@ -507,3 +519,4 @@ bool ApplicationClass::RenderSceneToTexture(float rotation)
 	
 	return true;
 }
+*/

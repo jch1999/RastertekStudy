@@ -7,6 +7,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_NormalMapShader = 0;
     m_SpecMapShader = 0;
     m_FontShader = 0;
+    m_FogShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -65,12 +66,29 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
     {
         return false;
     }
+    
+    // 안개 셰이더 객체를 생성하고 초기화한다.
+    m_FogShader = new FogShaderClass;
 
+    result = m_FogShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 안개 셰이더 객체를 해제한다.
+    if(m_FogShader)
+    {
+        m_FogShader->Shutdown();
+        delete m_FogShader;
+        m_FogShader = 0;
+    }
+    
     // 폰트 셰이더 객체를 해제한다.
     if(m_FontShader)
     {
@@ -178,6 +196,20 @@ bool ShaderManagerClass::RenderFontShader(ID3D11DeviceContext* deviceContext, in
     bool result;
     
     result = m_FontShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, pixelColor);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderFogShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix, ID3D11ShaderResourceView* texture, float fogStart,
+    float fogEnd, float fogDensity, FogMode fogMode)
+{
+    bool result;
+    
+    result = m_FogShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, fogStart, fogEnd, fogDensity, fogMode);
     if(!result)
     {
         return false;
