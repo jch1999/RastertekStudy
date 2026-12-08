@@ -336,8 +336,12 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ)
 	bool renderModel, result;
 	XMMATRIX rotationMatrix;
 	XMMATRIX translationMatrix;
+	XMFLOAT4 clipPlane;
 	
-	// 안개색을 회색으로 설정한다.
+	// 클리핑 평면을 설정한다.
+	clipPlane = XMFLOAT4(0.0f, -1.0f, 0.0f, 0.5f);
+	
+	/*// 안개색을 회색으로 설정한다.
 	fogColor = 0.5f;
 	
 	// 안개의 시작과 끝을 설정한다.
@@ -346,10 +350,11 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ)
 	
 	// 안개 밀도와 모드를 설정한다.
 	fogDensity = 0.1f;
-	fogMode = FogMode::ExponentialSquared;
+	fogMode = FogMode::ExponentialSquared;*/
 	
 	// 씬 시작을 위해 버퍼 비우기
-	m_Direct3D->BeginScene(fogColor, fogColor, fogColor, 1.0f);
+	//m_Direct3D->BeginScene(fogColor, fogColor, fogColor, 1.0f);
+	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
 	
 	// position of the camera for viewing the display planes with the render textures on them를 설정한다.
 	// 카메라 위치에 기반해서 뷰 행렬 생성하기
@@ -375,8 +380,10 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ)
 	*/
 	m_Model->Render(m_Direct3D->GetDeviceContext());
 	
-	result = m_ShaderManager->RenderFogShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
-		fogStart, fogEnd, fogDensity, fogMode);
+	/*result = m_ShaderManager->RenderFogShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
+		fogStart, fogEnd, fogDensity, fogMode);*/
+	result = m_ShaderManager->RenderClipPlaneShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
+		clipPlane);
 	if (!result)
 	{
 		return false;

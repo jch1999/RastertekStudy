@@ -127,6 +127,7 @@
     <ClCompile Include="applicationclass.cpp" />
     <ClCompile Include="bitmapclass.cpp" />
     <ClCompile Include="cameraclass.cpp" />
+    <ClCompile Include="clipplaneshaderclass.cpp" />
     <ClCompile Include="colorshaderclass.cpp" />
     <ClCompile Include="d3dclass.cpp" />
     <ClCompile Include="displayplaneclass.cpp" />
@@ -160,6 +161,7 @@
     <ClInclude Include="applicationclass.h" />
     <ClInclude Include="bitmapclass.h" />
     <ClInclude Include="cameraclass.h" />
+    <ClInclude Include="clipplaneshaderclass.h" />
     <ClInclude Include="colorshaderclass.h" />
     <ClInclude Include="d3dclass.h" />
     <ClInclude Include="displayplaneclass.h" />
@@ -190,6 +192,8 @@
   <ItemGroup>
     <Content Include="alphamap.ps" />
     <Content Include="alphamap.vs" />
+    <Content Include="clipplane.ps" />
+    <Content Include="clipplane.vs" />
     <Content Include="color.ps" />
     <Content Include="color.vs" />
     <Content Include="data\stone01.tga" />

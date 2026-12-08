@@ -8,6 +8,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_SpecMapShader = 0;
     m_FontShader = 0;
     m_FogShader = 0;
+    m_ClipPlaneShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -76,11 +77,28 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
         return false;
     }
     
+    // 클립 평면 셰이더 객체를 생성하고 초기화한다.
+    m_ClipPlaneShader = new ClipPlaneShaderClass;
+
+    result = m_ClipPlaneShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 클립 평면 셰이더 객체를 해제한다.
+    if(m_ClipPlaneShader)
+    {
+        m_ClipPlaneShader->Shutdown();
+        delete m_ClipPlaneShader;
+        m_ClipPlaneShader = 0;
+    }
+    
     // 안개 셰이더 객체를 해제한다.
     if(m_FogShader)
     {
@@ -210,6 +228,20 @@ bool ShaderManagerClass::RenderFogShader(ID3D11DeviceContext* deviceContext, int
     bool result;
     
     result = m_FogShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, fogStart, fogEnd, fogDensity, fogMode);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderClipPlaneShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix,
+                                               XMMATRIX projectionMatrix, ID3D11ShaderResourceView* texture, XMFLOAT4 clipPlane)
+{
+    bool result;
+    
+    result = m_ClipPlaneShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, clipPlane);
     if(!result)
     {
         return false;

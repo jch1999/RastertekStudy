@@ -12,6 +12,7 @@
 #include "specmapshaderclass.h"
 #include "fontShaderClass.h"
 #include "fogshaderclass.h"
+#include "clipplaneshaderclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ShaderManagerClass
@@ -31,6 +32,7 @@ public:
     bool RenderSpecMapShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, XMFLOAT3, XMFLOAT4, XMFLOAT3, XMFLOAT4, float);
     bool RenderFontShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
     bool RenderFogShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float, float, float, FogMode);
+    bool RenderClipPlaneShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
 
 private:
     TextureShaderClass* m_TextureShader;
@@ -39,4 +41,5 @@ private:
     SpecMapShaderClass* m_SpecMapShader;
     FontShaderClass* m_FontShader;
     FogShaderClass* m_FogShader;
+    ClipPlaneShaderClass* m_ClipPlaneShader;
 };
