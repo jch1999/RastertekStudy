@@ -155,6 +155,7 @@
     <ClCompile Include="textureclass.cpp" />
     <ClCompile Include="textureshaderclass.cpp" />
     <ClCompile Include="timerclass.cpp" />
+    <ClCompile Include="translateshaderclass.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="alphamapshaderclass.h" />
@@ -188,6 +189,7 @@
     <ClInclude Include="textureclass.h" />
     <ClInclude Include="textureshaderclass.h" />
     <ClInclude Include="timerclass.h" />
+    <ClInclude Include="translateshaderclass.h" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="alphamap.ps" />
@@ -213,6 +215,8 @@
     <Content Include="specmap.vs" />
     <Content Include="texture.ps" />
     <Content Include="texture.vs" />
+    <Content Include="translate.ps" />
+    <Content Include="translate.vs" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

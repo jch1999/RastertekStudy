@@ -13,6 +13,7 @@
 #include "fontShaderClass.h"
 #include "fogshaderclass.h"
 #include "clipplaneshaderclass.h"
+#include "translateshaderclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ShaderManagerClass
@@ -33,6 +34,7 @@ public:
     bool RenderFontShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
     bool RenderFogShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float, float, float, FogMode);
     bool RenderClipPlaneShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
+    bool RenderTranslateShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float);
 
 private:
     TextureShaderClass* m_TextureShader;
@@ -42,4 +44,5 @@ private:
     FontShaderClass* m_FontShader;
     FogShaderClass* m_FogShader;
     ClipPlaneShaderClass* m_ClipPlaneShader;
+    TranslateShaderClass* m_TranslateShader;
 };

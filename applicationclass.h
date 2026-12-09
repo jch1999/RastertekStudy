@@ -50,7 +50,7 @@ public:
 	bool Frame(InputClass*);
 
 private:
-	bool Render(float, float);
+	bool Render(float, float, float);
 	// bool UpdateRenderCountString(int);
 	// bool RenderSceneToTexture(float);
 

@@ -267,6 +267,7 @@ bool ApplicationClass::Frame(InputClass* Input)
 	static float rotation = 0.0f;
 	// float rotationY;
 	bool result, keyDown;
+	static float textureTranslation = 0.0f;
 	
 	// m_Timer->Frame();
 	
@@ -309,6 +310,13 @@ bool ApplicationClass::Frame(InputClass* Input)
 		rotation += 360.0f;
 	}
 	
+	// 텍스처 평행이동 값을 증가시킨다.
+	textureTranslation += 0.01f;
+	if(textureTranslation > 1.0f)
+	{
+		textureTranslation -= 1.0f;
+	}
+	
 	/*// scene to a render texture를 렌더링한다.
 	result = RenderSceneToTexture(rotation);
 	if(!result)
@@ -316,7 +324,7 @@ bool ApplicationClass::Frame(InputClass* Input)
 		return false;
 	}*/
 
-	result = Render(rotation, m_modelPositionZ);
+	result = Render(rotation, m_modelPositionZ, textureTranslation);
 	if (!result)
 	{
 		return false;
@@ -326,7 +334,7 @@ bool ApplicationClass::Frame(InputClass* Input)
 }
 
 
-bool ApplicationClass::Render(float rotation, float modelPositionZ)
+bool ApplicationClass::Render(float rotation, float modelPositionZ, float textureTranslation)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;//, rotateMatrix, translateMatrix;
 	// float positionX, positionY, positionZ, radius;
@@ -336,10 +344,10 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ)
 	bool renderModel, result;
 	XMMATRIX rotationMatrix;
 	XMMATRIX translationMatrix;
-	XMFLOAT4 clipPlane;
+	// XMFLOAT4 clipPlane;
 	
 	// 클리핑 평면을 설정한다.
-	clipPlane = XMFLOAT4(0.0f, -1.0f, 0.0f, 0.5f);
+	// clipPlane = XMFLOAT4(0.0f, -1.0f, 0.0f, 0.5f);
 	
 	/*// 안개색을 회색으로 설정한다.
 	fogColor = 0.5f;
@@ -382,8 +390,10 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ)
 	
 	/*result = m_ShaderManager->RenderFogShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
 		fogStart, fogEnd, fogDensity, fogMode);*/
-	result = m_ShaderManager->RenderClipPlaneShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
-		clipPlane);
+	/*result = m_ShaderManager->RenderClipPlaneShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
+		clipPlane);*/
+	result = m_ShaderManager->RenderTranslateShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
+		textureTranslation);
 	if (!result)
 	{
 		return false;
