@@ -57,7 +57,7 @@ private:
 private:
 	D3DClass* m_Direct3D;
 	CameraClass* m_Camera;
-	ModelClass* m_Model;
+	ModelClass* m_Model, *m_Model2;
 	LightClass* m_Light;
 	ShaderManagerClass* m_ShaderManager;
 	// FontClass* m_Font;

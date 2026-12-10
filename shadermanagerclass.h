@@ -14,6 +14,7 @@
 #include "fogshaderclass.h"
 #include "clipplaneshaderclass.h"
 #include "translateshaderclass.h"
+#include "transparentshaderclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ShaderManagerClass
@@ -35,6 +36,7 @@ public:
     bool RenderFogShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float, float, float, FogMode);
     bool RenderClipPlaneShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
     bool RenderTranslateShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float);
+    bool RenderTransparentShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float);
 
 private:
     TextureShaderClass* m_TextureShader;
@@ -45,4 +47,5 @@ private:
     FogShaderClass* m_FogShader;
     ClipPlaneShaderClass* m_ClipPlaneShader;
     TranslateShaderClass* m_TranslateShader;
+    TransparentShaderClass* m_TransparentShader;
 };

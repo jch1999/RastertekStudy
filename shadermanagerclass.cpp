@@ -10,6 +10,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_FogShader = 0;
     m_ClipPlaneShader = 0;
     m_TranslateShader = 0;
+    m_TransparentShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -96,11 +97,28 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
         return false;
     }
     
+    // 투명 셰이더 객체를 생성하고 초기화한다.
+    m_TransparentShader = new TransparentShaderClass;
+
+    result = m_TransparentShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 투명 셰이더 객체를 해제한다.
+    if(m_TranslateShader)
+    {
+        m_TranslateShader->Shutdown();
+        delete m_TranslateShader;
+        m_TranslateShader = 0;
+    }
+    
     // 텍스처 이동 셰이더 객체를 해제한다.
     if(m_TranslateShader)
     {
@@ -275,6 +293,20 @@ bool ShaderManagerClass::RenderTranslateShader(ID3D11DeviceContext* deviceContex
     bool result;
     
     result = m_TranslateShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, translation);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderTransparentShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix,
+                                  XMMATRIX projectionMatrix, ID3D11ShaderResourceView* texture, float blend)
+{
+    bool result;
+    
+    result = m_TransparentShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, texture, blend);
     if(!result)
     {
         return false;

@@ -15,7 +15,7 @@ ApplicationClass::ApplicationClass()
 	
 	// m_Font = 0;
 	// m_RenderCountString = 0;
-	m_Model = 0;
+	m_Model = 0, m_Model2 = 0;
 	// m_ModelList = 0;
 	// m_Timer = 0;
 	// m_Position = 0;
@@ -67,17 +67,25 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Camera->GetViewMatrix(m_baseViewMatrix);
 	
 	// 도델 파일 이름을 설정한다.
-	strcpy_s(modelFileName, "data/cube.txt");
+	strcpy_s(modelFileName, "data/square.txt");
 	
 	// file name of the textures를 설정한다.
 	strcpy_s(textureFileName1, "data/stone01.tga");
-	strcpy_s(textureFileName2, "data/normal01.tga");
+	strcpy_s(textureFileName2, "data/dirt01.tga");
 	strcpy_s(textureFileName3, "data/spec02.tga");
 	
 	// 모델 객체를 생성하고 초기화한다.
 	m_Model = new ModelClass;
 
 	result = m_Model->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName, textureFileName1, textureFileName2, textureFileName3);
+	if (!result)
+	{
+		return false;
+	}
+	
+	m_Model2 = new ModelClass;
+
+	result = m_Model2->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName, textureFileName2, textureFileName1, textureFileName3);
 	if (!result)
 	{
 		return false;
@@ -244,6 +252,13 @@ void ApplicationClass::Shutdown()
 		m_Model = 0;
 	}
 	
+	if (m_Model2)
+	{
+		m_Model2->Shutdown();
+		delete m_Model2;
+		m_Model2 = 0;
+	}
+	
 	// Camera 객체 해제
 	if (m_Camera)
 	{
@@ -303,19 +318,19 @@ bool ApplicationClass::Frame(InputClass* Input)
 	// m_Camera->SetRotation(0.0f, rotationY, 0.0f);
 	// m_Camera->Render();
 	
-	// 큐브 회전값을 매 프레임 갱신.
+	/*// 큐브 회전값을 매 프레임 갱신.
 	rotation -= 0.0174532925f * 0.25f;
 	if(rotation < 0.0f)
 	{
 		rotation += 360.0f;
-	}
+	}*/
 	
-	// 텍스처 평행이동 값을 증가시킨다.
+	/*// 텍스처 평행이동 값을 증가시킨다.
 	textureTranslation += 0.01f;
 	if(textureTranslation > 1.0f)
 	{
 		textureTranslation -= 1.0f;
-	}
+	}*/
 	
 	/*// scene to a render texture를 렌더링한다.
 	result = RenderSceneToTexture(rotation);
@@ -336,32 +351,15 @@ bool ApplicationClass::Frame(InputClass* Input)
 
 bool ApplicationClass::Render(float rotation, float modelPositionZ, float textureTranslation)
 {
-	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;//, rotateMatrix, translateMatrix;
-	// float positionX, positionY, positionZ, radius;
-	// int modelCount, renderCount, i;
-	float fogColor, fogStart, fogEnd, fogDensity;
-	FogMode fogMode;
+	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;
 	bool renderModel, result;
-	XMMATRIX rotationMatrix;
-	XMMATRIX translationMatrix;
-	// XMFLOAT4 clipPlane;
+	XMMATRIX rotationMatrix, translationMatrix;
+	float blendAmount;
 	
-	// 클리핑 평면을 설정한다.
-	// clipPlane = XMFLOAT4(0.0f, -1.0f, 0.0f, 0.5f);
-	
-	/*// 안개색을 회색으로 설정한다.
-	fogColor = 0.5f;
-	
-	// 안개의 시작과 끝을 설정한다.
-	fogStart = 5.0f;
-	fogEnd = 20.0f;
-	
-	// 안개 밀도와 모드를 설정한다.
-	fogDensity = 0.1f;
-	fogMode = FogMode::ExponentialSquared;*/
+	// 블렌딩 양을 50%로 설정한다.
+	blendAmount = 0.5f;
 	
 	// 씬 시작을 위해 버퍼 비우기
-	//m_Direct3D->BeginScene(fogColor, fogColor, fogColor, 1.0f);
 	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
 	
 	// position of the camera for viewing the display planes with the render textures on them를 설정한다.
@@ -381,23 +379,30 @@ bool ApplicationClass::Render(float rotation, float modelPositionZ, float textur
 
 	worldMatrix = rotationMatrix * translationMatrix;
 	
-	/*// 행렬 설정 — 상단 디스플레이 평면.
-	worldMatrix = XMMatrixTranslation(0.0f, 1.5f, 0.0f);
-	// display plane using the texture shader and the render texture resource를 렌더링한다.
-	m_DisplayPlane->Render(m_Direct3D->GetDeviceContext());
-	*/
 	m_Model->Render(m_Direct3D->GetDeviceContext());
 	
-	/*result = m_ShaderManager->RenderFogShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
-		fogStart, fogEnd, fogDensity, fogMode);*/
-	/*result = m_ShaderManager->RenderClipPlaneShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
-		clipPlane);*/
-	result = m_ShaderManager->RenderTranslateShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),
-		textureTranslation);
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0));
 	if (!result)
 	{
 		return false;
 	}
+	// 투명도가 동작하도록 알파 블렌딩을 켠다.
+	m_Direct3D->EnableAlphaBlending();
+	
+	worldMatrix = XMMatrixTranslation(1.0f, 0.0f, -1.0f);
+	
+	// 모델 2번 렌더링
+	m_Model2->Render(m_Direct3D->GetDeviceContext());
+	
+	result = m_ShaderManager->RenderTransparentShader(m_Direct3D->GetDeviceContext(), m_Model2->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_Model2->GetTexture(0),
+		blendAmount);
+	if (!result)
+	{
+		return false;
+	}
+
+	// 알파 블렌딩을 끈다.
+	m_Direct3D->DisableAlphaBlending();
 	
 	/*// 뷰 프러스텀을 구성한다.
 	m_Frustum->ConstructFrustum(viewMatrix, projectionMatrix, SCREEN_DEPTH);
