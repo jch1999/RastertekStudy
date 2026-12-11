@@ -107,3 +107,66 @@ void CameraClass::GetViewMatrix(XMMATRIX& viewMatrix)
     viewMatrix = m_viewMatrix;
     return;
 }
+
+void CameraClass::RenderReflection(float height)
+{
+    XMFLOAT3 up, position, lookAt;
+    XMVECTOR upVector, positionVector, lookAtVector;
+    float yaw, pitch, roll;
+    XMMATRIX rotationMatrix;
+    
+    // 위를 가리키는 벡터를 설정한다.
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+
+    // XMVECTOR 구조체에 적재한다.
+    upVector = XMLoadFloat3(&up);
+
+    // 월드 공간에서 카메라의 위치를 설정한다.
+    /*position.x = m_positionX;
+    position.y = -m_positionY + (height * 2.0f);
+    position.z = m_positionZ;*/
+    position.x = m_positionX;
+    position.y = m_positionY;
+    position.z = -m_positionZ + (height * 2.0f);
+    
+    // XMVECTOR 구조체에 적재한다.
+    positionVector = XMLoadFloat3(&position);
+
+    // 카메라가 기본으로 바라보는 방향을 설정한다.
+    lookAt.x = 0.0f;
+    lookAt.y = 0.0f;
+    lookAt.z = 1.0f;
+
+    // XMVECTOR 구조체에 적재한다.
+    lookAtVector = XMLoadFloat3(&lookAt);
+
+    // yaw(Y축)·pitch(X축)·roll(Z축) 회전을 라디안으로 설정한다.
+    /*pitch = (-1.0f * m_rotationX) * 0.0174532925f; // 반사를 위해 반전
+    yaw = m_rotationY * 0.0174532925f;*/
+    pitch = m_rotationX * 0.0174532925f;
+    yaw = XM_PI - (m_rotationY * 0.0174532925f);
+    roll = m_rotationZ * 0.0174532925f;
+
+    // yaw·pitch·roll 값으로 회전 행렬을 만든다.
+    rotationMatrix = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
+
+    // 시점이 원점에서 올바르게 회전하도록 lookAt과 up 벡터를 회전 행렬로 변환한다.
+    lookAtVector = XMVector3TransformCoord(lookAtVector, rotationMatrix);
+    upVector = XMVector3TransformCoord(upVector, rotationMatrix);
+
+    // 회전된 카메라 위치를 관찰자의 위치로 이동한다.
+    lookAtVector = XMVectorAdd(positionVector, lookAtVector);
+
+    // 마지막으로 갱신된 세 벡터로 뷰 행렬을 만든다.
+    m_reflectionViewMatrix = XMMatrixLookAtLH(positionVector, lookAtVector, upVector);
+
+    return;
+}
+
+void CameraClass::GetReflectionViewMatrix(XMMATRIX& reflectionViewMatrix)
+{
+    reflectionViewMatrix = m_reflectionViewMatrix;
+    return;
+}

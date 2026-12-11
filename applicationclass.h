@@ -53,11 +53,12 @@ private:
 	bool Render(float, float, float);
 	// bool UpdateRenderCountString(int);
 	// bool RenderSceneToTexture(float);
-
+	bool RenderReflectionToTexture(float);
+	
 private:
 	D3DClass* m_Direct3D;
 	CameraClass* m_Camera;
-	ModelClass* m_Model, *m_Model2;
+	ModelClass* m_CubeModel, *m_FloorModel;
 	LightClass* m_Light;
 	ShaderManagerClass* m_ShaderManager;
 	// FontClass* m_Font;
@@ -68,7 +69,7 @@ private:
 	// PositionClass* m_Position;
 	// FrustumClass* m_Frustum;
 	XMMATRIX m_baseViewMatrix;
-	// RenderTextureClass* m_RenderTexture;
+	RenderTextureClass* m_RenderTexture;
 	// DisplayPlaneClass* m_DisplayPlane;
 	float m_modelPositionZ;
 };

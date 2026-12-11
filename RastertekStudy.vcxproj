@@ -146,6 +146,7 @@
     <ClCompile Include="multitextureshaderclass.cpp" />
     <ClCompile Include="normalmapshaderclass.cpp" />
     <ClCompile Include="positionclass.cpp" />
+    <ClCompile Include="reflectionshaderclass.cpp" />
     <ClCompile Include="rendertextureclass.cpp" />
     <ClCompile Include="shadermanagerclass.cpp" />
     <ClCompile Include="specmapshaderclass.cpp" />
@@ -181,6 +182,7 @@
     <ClInclude Include="multitextureshaderclass.h" />
     <ClInclude Include="normalmapshaderclass.h" />
     <ClInclude Include="positionclass.h" />
+    <ClInclude Include="reflectionshaderclass.h" />
     <ClInclude Include="rendertextureclass.h" />
     <ClInclude Include="shadermanagerclass.h" />
     <ClInclude Include="specmapshaderclass.h" />
@@ -213,6 +215,8 @@
     <Content Include="multitexture.vs" />
     <Content Include="normalmap.ps" />
     <Content Include="normalmap.vs" />
+    <Content Include="reflection.ps" />
+    <Content Include="reflection.vs" />
     <Content Include="specmap.ps" />
     <Content Include="specmap.vs" />
     <Content Include="texture.ps" />

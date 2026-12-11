@@ -15,6 +15,7 @@
 #include "clipplaneshaderclass.h"
 #include "translateshaderclass.h"
 #include "transparentshaderclass.h"
+#include "reflectionshaderclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ShaderManagerClass
@@ -37,6 +38,7 @@ public:
     bool RenderClipPlaneShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, XMFLOAT4);
     bool RenderTranslateShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float);
     bool RenderTransparentShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, float);
+    bool RenderReflectionShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, XMMATRIX);
 
 private:
     TextureShaderClass* m_TextureShader;
@@ -48,4 +50,5 @@ private:
     ClipPlaneShaderClass* m_ClipPlaneShader;
     TranslateShaderClass* m_TranslateShader;
     TransparentShaderClass* m_TransparentShader;
+    ReflectionShaderClass* m_ReflectionShader;
 };
