@@ -1,0 +1,73 @@
+////////////////////////////////////////////////////////////////////////////////
+// Filename: water.ps
+////////////////////////////////////////////////////////////////////////////////
+
+/////////////
+// GLOBALS //
+/////////////
+SamplerState SampleType : register(s0);
+Texture2D reflectionTexture : register(t0);
+Texture2D refractionTexture : register(t1);
+Texture2D normalTexture : register(t2);
+
+cbuffer WaterBuffer
+{
+    float waterTranslation;
+    float reflectRefractScale;
+    float2 padding;
+};
+
+//////////////
+// TYPEDEFS //
+//////////////
+struct PixelInputType
+{
+    float4 position : SV_POSITION;
+    float2 tex : TEXCOORD0;
+    float4 reflectionPosition : TEXCOORD1;
+    float4 refractionPosition : TEXCOORD2;
+};
+
+////////////////////////////////////////////////////////////////////////////////
+// Pixel Shader
+////////////////////////////////////////////////////////////////////////////////
+float4 WaterPixelShader(PixelInputType input) : SV_TARGET
+{
+    float2 reflectTexCoord;
+    float2 refractTexCoord;
+    float4 normalMap;
+    float3 normal;
+    float4 reflectionColor;
+    float4 refractionColor;
+    float4 color;
+    
+    // 믈 노멀을 샘플링할 위치를 옮겨 흐르는 물을 흉내 낸다.
+    input.tex.y += waterTranslation;
+    
+    // 투영 반사 텍스처 좌표를 계산한다.(w로 나눠 원근 보정 후 0 ~ 1로 매핑).
+    reflectTexCoord.x = input.reflectionPosition.x /input.reflectionPosition.w / 2.0f + 0.5f;
+    reflectTexCoord.y = -input.reflectionPosition.y /input.reflectionPosition.w / 2.0f + 0.5f;
+    
+    // 투영된 굴절 텍스처 좌표를 계산한다.
+    refractTexCoord.x = input.refractionPosition.x / input.refractionPosition.w / 2.0f + 0.5f;
+    refractTexCoord.y = -input.refractionPosition.y / input.refractionPosition.w / 2.0f + 0.5f;
+    
+    // 이 노멀맵에서 이 픽셀의 노멀을 샘플링한다.
+    normalMap = normalTexture.Sample(SampleType, input.tex);
+    
+    // 노멀 범위를 (0, 1)에서 (-1, 1)로 펼친다.
+    normal = (normalMap.xyz * 2.0f) - 1.0f;
+    
+    // 노멀 값만큼 좌표를 흔들어 잔물결(굴절) 효과를 만든다. scale로 세기를 조절.
+    reflectTexCoord = reflectTexCoord + (normal.xy * reflectRefractScale);
+    refractTexCoord = refractTexCoord + (normal.xy * reflectRefractScale);
+    
+    // 흔든 좌표로 반사/굴절 텍스처를 각각 샘플링한다.
+    reflectionColor = reflectionTexture.Sample(SampleType, reflectTexCoord);
+    refractionColor = refractionTexture.Sample(SampleType, refractTexCoord);
+    
+    // 반사색과 굴절색을 선형 보간(lerp_으로 합쳐 최종 물색을 만든다.
+    color = lerp(reflectionColor, refractionColor, 0.6f);
+    
+    return color;
+}

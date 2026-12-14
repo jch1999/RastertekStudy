@@ -50,15 +50,15 @@ public:
 	bool Frame(InputClass*);
 
 private:
-	bool Render(float, float, float);
+	bool Render(/*float, float, float*/);
 	// bool UpdateRenderCountString(int);
 	// bool RenderSceneToTexture(float);
-	bool RenderReflectionToTexture(float);
-	
+	bool RenderReflectionToTexture();
+	bool RenderRefractionToTexture();
 private:
 	D3DClass* m_Direct3D;
 	CameraClass* m_Camera;
-	ModelClass* m_CubeModel, *m_FloorModel;
+	ModelClass* m_GroundModel, *m_WallModel, *m_BathModel, *m_WaterModel;
 	LightClass* m_Light;
 	ShaderManagerClass* m_ShaderManager;
 	// FontClass* m_Font;
@@ -69,7 +69,9 @@ private:
 	// PositionClass* m_Position;
 	// FrustumClass* m_Frustum;
 	XMMATRIX m_baseViewMatrix;
-	RenderTextureClass* m_RenderTexture;
+	RenderTextureClass* m_ReflectionTexture, *m_RefractionTexture;
 	// DisplayPlaneClass* m_DisplayPlane;
 	float m_modelPositionZ;
+	float m_waterTranslation;
+	float m_waterHeight;
 };

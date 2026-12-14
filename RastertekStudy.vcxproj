@@ -147,6 +147,7 @@
     <ClCompile Include="normalmapshaderclass.cpp" />
     <ClCompile Include="positionclass.cpp" />
     <ClCompile Include="reflectionshaderclass.cpp" />
+    <ClCompile Include="refractionshaderclass.cpp" />
     <ClCompile Include="rendertextureclass.cpp" />
     <ClCompile Include="shadermanagerclass.cpp" />
     <ClCompile Include="specmapshaderclass.cpp" />
@@ -158,6 +159,7 @@
     <ClCompile Include="timerclass.cpp" />
     <ClCompile Include="translateshaderclass.cpp" />
     <ClCompile Include="transparentshaderclass.cpp" />
+    <ClCompile Include="watershaderclass.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="alphamapshaderclass.h" />
@@ -183,6 +185,7 @@
     <ClInclude Include="normalmapshaderclass.h" />
     <ClInclude Include="positionclass.h" />
     <ClInclude Include="reflectionshaderclass.h" />
+    <ClInclude Include="refractionshaderclass.h" />
     <ClInclude Include="rendertextureclass.h" />
     <ClInclude Include="shadermanagerclass.h" />
     <ClInclude Include="specmapshaderclass.h" />
@@ -194,6 +197,7 @@
     <ClInclude Include="timerclass.h" />
     <ClInclude Include="translateshaderclass.h" />
     <ClInclude Include="transparentshaderclass.h" />
+    <ClInclude Include="watershaderclass.h" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="alphamap.ps" />
@@ -217,6 +221,8 @@
     <Content Include="normalmap.vs" />
     <Content Include="reflection.ps" />
     <Content Include="reflection.vs" />
+    <Content Include="refraction.ps" />
+    <Content Include="refraction.vs" />
     <Content Include="specmap.ps" />
     <Content Include="specmap.vs" />
     <Content Include="texture.ps" />
@@ -225,6 +231,8 @@
     <Content Include="translate.vs" />
     <Content Include="transparent.ps" />
     <Content Include="transparent.vs" />
+    <Content Include="water.ps" />
+    <Content Include="water.vs" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

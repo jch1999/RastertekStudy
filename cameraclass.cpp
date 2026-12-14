@@ -124,12 +124,9 @@ void CameraClass::RenderReflection(float height)
     upVector = XMLoadFloat3(&up);
 
     // 월드 공간에서 카메라의 위치를 설정한다.
-    /*position.x = m_positionX;
-    position.y = -m_positionY + (height * 2.0f);
-    position.z = m_positionZ;*/
     position.x = m_positionX;
-    position.y = m_positionY;
-    position.z = -m_positionZ + (height * 2.0f);
+    position.y = -m_positionY + (height * 2.0f);
+    position.z = m_positionZ;
     
     // XMVECTOR 구조체에 적재한다.
     positionVector = XMLoadFloat3(&position);
@@ -143,10 +140,8 @@ void CameraClass::RenderReflection(float height)
     lookAtVector = XMLoadFloat3(&lookAt);
 
     // yaw(Y축)·pitch(X축)·roll(Z축) 회전을 라디안으로 설정한다.
-    /*pitch = (-1.0f * m_rotationX) * 0.0174532925f; // 반사를 위해 반전
-    yaw = m_rotationY * 0.0174532925f;*/
-    pitch = m_rotationX * 0.0174532925f;
-    yaw = XM_PI - (m_rotationY * 0.0174532925f);
+    pitch = (-1.0f * m_rotationX) * 0.0174532925f; // 반사를 위해 반전
+    yaw = m_rotationY * 0.0174532925f;
     roll = m_rotationZ * 0.0174532925f;
 
     // yaw·pitch·roll 값으로 회전 행렬을 만든다.
