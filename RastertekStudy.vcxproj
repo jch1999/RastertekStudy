@@ -136,6 +136,7 @@
     <ClCompile Include="fontshaderclass.cpp" />
     <ClCompile Include="fpsclass.cpp" />
     <ClCompile Include="frustumclass.cpp" />
+    <ClCompile Include="glassshaderclass.cpp" />
     <ClCompile Include="inputclass.cpp" />
     <ClCompile Include="lightclass.cpp" />
     <ClCompile Include="lightmapshaderclass.cpp" />
@@ -175,6 +176,7 @@
     <ClInclude Include="fontshaderclass.h" />
     <ClInclude Include="fpsclass.h" />
     <ClInclude Include="frustumclass.h" />
+    <ClInclude Include="glassshaderclass.h" />
     <ClInclude Include="inputclass.h" />
     <ClInclude Include="lightclass.h" />
     <ClInclude Include="lightmapshaderclass.h" />
@@ -211,6 +213,8 @@
     <Content Include="fog.vs" />
     <Content Include="font.ps" />
     <Content Include="font.vs" />
+    <Content Include="glass.ps" />
+    <Content Include="glass.vs" />
     <Content Include="light.ps" />
     <Content Include="light.vs" />
     <Content Include="lightmap.ps" />

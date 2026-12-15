@@ -15,7 +15,6 @@ ApplicationClass::ApplicationClass()
 	
 	// m_Font = 0;
 	// m_RenderCountString = 0;
-	m_GroundModel = 0, m_WallModel = 0, m_BathModel = 0, m_WaterModel = 0;
 	// m_ModelList = 0;
 	// m_Timer = 0;
 	// m_Position = 0;
@@ -23,6 +22,7 @@ ApplicationClass::ApplicationClass()
 	// m_DisplayPlane = 0;
 	m_ReflectionTexture = 0;
 	m_RefractionTexture = 0;
+	m_RenderTexture = 0;
 	m_modelPositionZ = 0.0f;
 }
 
@@ -60,61 +60,41 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Camera = new CameraClass;
 	
 	// 카메라 초기 위치 설정
-	m_Camera->SetPosition(-10.0f, 6.0f, -10.0f);
-	m_Camera->SetRotation(0.0f, 45.0f, 0.0f);
+	m_Camera->SetPosition(0.0f, 0.0f, -5.0f);
+	// m_Camera->SetRotation(0.0f, 45.0f, 0.0f);
 	m_Camera->Render();
 	
 	// 2D 렌더링에 사용할 고정 뷰 행렬을 저장한다.
 	m_Camera->GetViewMatrix(m_baseViewMatrix);
 	
 	// 도델 및 텍스처 파일 이름을 설정한다.
-	strcpy_s(modelFileName1, "data/ground.txt");
-	strcpy_s(textureFileName1, "data/ground01.tga");
-	strcpy_s(textureFileName2, "data/blue01.tga");
+	strcpy_s(modelFileName1, "data/cube.txt");
+	strcpy_s(textureFileName1, "data/ice01.tga");
+	strcpy_s(textureFileName2, "data/icebump01.tga");
 	strcpy_s(textureFileName3, "data/spec02.tga");
 	
 	// 모델 객체를 생성하고 초기화한다.
-	m_GroundModel = new ModelClass;
+	m_Model = new ModelClass;
 
-	result = m_GroundModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
+	result = m_Model->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
 	if (!result)
 	{
+		MessageBox(hwnd, L"Could not initialize the cube model object.", L"Error", MB_OK);
 		return false;
 	}
 	
-	// file names of the wall model를 설정한다.
-	strcpy_s(modelFileName1, "data/wall.txt");
-	strcpy_s(textureFileName1, "data/wall01.tga");
-	
-	m_WallModel = new ModelClass;
+	// window model을 위한 모델 파일 이름들을 설정한다.
+	strcpy_s(modelFileName1, "data/square.txt");
 
-	result = m_WallModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
+	// window model을 위한 텍스처 파일 이름들을 설정한다.
+	strcpy_s(textureFileName1, "data/glass01.tga");
+	strcpy_s(textureFileName2, "data/normal03.tga");
+	m_WindowModel = new ModelClass;
+
+	result = m_WindowModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
 	if (!result)
 	{
-		return false;
-	}
-	
-	// file names of the bath model를 설정한다.
-	strcpy_s(modelFileName1, "data/bath.txt");
-	strcpy_s(textureFileName1, "data/marble01.tga");
-	
-	m_BathModel = new ModelClass;
-
-	result = m_BathModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
-	if (!result)
-	{
-		return false;
-	}
-	
-	// file names of the water model를 설정한다.
-	strcpy_s(modelFileName1, "data/water.txt");
-	strcpy_s(textureFileName1, "data/water01.tga");
-	
-	m_WaterModel = new ModelClass;
-
-	result = m_WaterModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
-	if (!result)
-	{
+		MessageBox(hwnd, L"Could not initialize the window model object.", L"Error", MB_OK);
 		return false;
 	}
 	
@@ -193,6 +173,14 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 		return false;
 	}
 	
+	m_RenderTexture = new RenderTextureClass;
+
+	result = m_RenderTexture->Initialize(m_Direct3D->GetDevice(), 256, 256, SCREEN_DEPTH, SCREEN_NEAR, 1);
+	if(!result)
+	{
+		return false;
+	}
+	
 	// 물의 높이를 설정한다.
 	m_waterHeight = 2.75f;
 	
@@ -240,6 +228,13 @@ void ApplicationClass::Shutdown()
 	}*/
 	
 	// render to texture 객체를 해제한다.
+	if(m_RenderTexture)
+	{
+		m_RenderTexture->Shutdown();
+		delete m_RenderTexture;
+		m_RenderTexture = 0;
+	}
+	
 	if(m_RefractionTexture)
 	{
 		m_RefractionTexture->Shutdown();
@@ -286,32 +281,18 @@ void ApplicationClass::Shutdown()
 	}
 	
 	// model 객체 해제
-	if (m_WaterModel)
+	if (m_WindowModel)
 	{
-		m_WaterModel->Shutdown();
-		delete m_WaterModel;
-		m_WaterModel = 0;
+		m_WindowModel->Shutdown();
+		delete m_WindowModel;
+		m_WindowModel = 0;
 	}
 	
-	if (m_BathModel)
+	if (m_Model)
 	{
-		m_BathModel->Shutdown();
-		delete m_BathModel;
-		m_BathModel = 0;
-	}
-	
-	if (m_WallModel)
-	{
-		m_WallModel->Shutdown();
-		delete m_WallModel;
-		m_WallModel = 0;
-	}
-	
-	if (m_GroundModel)
-	{
-		m_GroundModel->Shutdown();
-		delete m_GroundModel;
-		m_GroundModel = 0;
+		m_Model->Shutdown();
+		delete m_Model;
+		m_Model = 0;
 	}
 	
 	// Camera 객체 해제
@@ -368,13 +349,20 @@ bool ApplicationClass::Frame(InputClass* Input)
 	}*/
 	
 	// 큐브 회전값을 매 프레임 갱신.
-	/*rotation -= 0.0174532925f * 0.25f;
+	rotation -= 0.0174532925f * 0.25f;
 	if(rotation < 0.0f)
 	{
 		rotation += 360.0f;
-	}*/
+	}
 	
-	// 물의 위치(노멀맵 스크롤)를 매 프레임 갱신해 움직임을 만든다.
+	// 같은 rotation을 두 함수에 넘겨 굴절 텍스처와 화면 큐브의 회전을 일치시킨다.
+	result = RenderSceneToTexture(rotation);
+	if (!result)
+	{
+		return false;
+	}
+	
+	/*// 물의 위치(노멀맵 스크롤)를 매 프레임 갱신해 움직임을 만든다.
 	m_waterTranslation += 0.001f;
 	if(m_waterTranslation > 1.0f)
 	{
@@ -392,10 +380,10 @@ bool ApplicationClass::Frame(InputClass* Input)
 	if(!result)
 	{
 		return false;
-	}
+	}*/
 
 	// 최종 그래픽 씬을 백버퍼에 렌더한다.
-	result = Render(/*rotation, m_modelPositionZ, textureTranslation*/);
+	result = Render(rotation/*, m_modelPositionZ, textureTranslation*/);
 	if(!result)
 	{
 		return false;
@@ -405,11 +393,15 @@ bool ApplicationClass::Frame(InputClass* Input)
 }
 
 
-bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float textureTranslation*/)
+bool ApplicationClass::Render(float rotation/*, float modelPositionZ, float textureTranslation*/)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;
 	XMMATRIX rotationMatrix, translationMatrix, reflectionViewMatrix;
 	bool result;
+	float refractionScale;
+	
+	// 유리는 굴절 세기를 낮게(0.01f). 얼음이면 0.1f로 올린다.
+	refractionScale = 0.05f;
 	
 	// 씬 시작을 위해 버퍼 비우기
 	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
@@ -426,69 +418,28 @@ bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float text
 	m_Direct3D->GetProjectionMatrix(projectionMatrix);
 	m_Direct3D->GetOrthoMatrix(orthoMatrix);
 	
-	// ground model를 렌더링할 위치로 이동한다.
-	worldMatrix = XMMatrixTranslation(0.0f, 1.0f, 0.0f);
-
-	// ground model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_GroundModel->Render(m_Direct3D->GetDeviceContext());
+	// 큐브가 회전하도록 회전 값으로 월드 행렬을 회전시킨다.
+	worldMatrix = XMMatrixRotationY(rotation); 
 	
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_GroundModel->GetIndexCount(),
-		worldMatrix, viewMatrix, projectionMatrix, m_GroundModel->GetTexture(0));
+	// ground model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
+	m_Model->Render(m_Direct3D->GetDeviceContext());
+	
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(),
+		worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0));
 	if (!result)
 	{
 		return false;
 	}
-
-	// 월드 행렬을 리셋한다.
-	m_Direct3D->GetWorldMatrix(worldMatrix);
 	
-	// wall model를 렌더링할 위치로 이동한다.
-	worldMatrix = XMMatrixTranslation(0.0f, 6.0f, 8.0f);
 	
-	// wall model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_WallModel->Render(m_Direct3D->GetDeviceContext());
+	// 창(유리) 모델을 렌더링할 뒤쪽 위치로 이동한다.
+	worldMatrix = XMMatrixTranslation(0.0f, 0.0f, -1.5f);
 
-	// wall model using the light shader를 렌더링한다.
-	result = m_ShaderManager->RenderLightShader(m_Direct3D->GetDeviceContext(), m_WallModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_WallModel->GetTexture(0),
-								   m_Light->GetDirection()/*, m_Light->GetAmbientColor()*/, m_Light->GetDiffuseColor());
-	if(!result)
-	{
-		return false;
-	}
-
-	// 월드 행렬을 리셋한다.
-	m_Direct3D->GetWorldMatrix(worldMatrix);
+	// 창 모델을 글래스 셰이더로: 색(0)·노멀(1)·굴절 RTT·refractionScale.
+	m_WindowModel->Render(m_Direct3D->GetDeviceContext());
 	
-	// bath model를 렌더링할 위치로 이동한다.
-	worldMatrix = XMMatrixTranslation(0.0f, 2.0f, 0.0f);
-
-	// bath model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_BathModel->Render(m_Direct3D->GetDeviceContext());
-
-	// bath model using the light shader를 렌더링한다.
-	result = m_ShaderManager->RenderLightShader(m_Direct3D->GetDeviceContext(), m_BathModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_BathModel->GetTexture(0),
-								   m_Light->GetDirection()/*, m_Light->GetAmbientColor()*/, m_Light->GetDiffuseColor());
-	if(!result)
-	{
-		return false;
-	}
-
-	// 월드 행렬을 리셋한다.
-	m_Direct3D->GetWorldMatrix(worldMatrix);
-	
-	// 물은 반사 뷰 행렬을 함께 넘긴다(물 정점 셰이더의 반사 좌표 계산용).
-	m_Camera->GetReflectionViewMatrix(reflectionViewMatrix);
-
-	// 물 평면을 수면 높이에 놓고 렌더.
-	worldMatrix = XMMatrixTranslation(0.0f, m_waterHeight, 0.0f);
-
-	// water model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_WaterModel->Render(m_Direct3D->GetDeviceContext());
-
-	// 반사 텍스처 + 굴절 텍스처 + 물 노멀맵(water01.tga) + 스크롤값 + 잔물결 세기(0.01f).
-	result = m_ShaderManager->RenderWaterShader(m_Direct3D->GetDeviceContext(), m_WaterModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, reflectionViewMatrix,
-								   m_ReflectionTexture->GetShaderResourceView(), m_RefractionTexture->GetShaderResourceView(), m_WaterModel->GetTexture(0),
-								   m_waterTranslation, 0.01f);
+	result = m_ShaderManager->RenderGlassShader(m_Direct3D->GetDeviceContext(), m_WindowModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_WindowModel->GetTexture(0),
+								   m_WindowModel->GetTexture(1), m_RenderTexture->GetShaderResourceView(), refractionScale);
 	if (!result)
 	{
 		return false;
@@ -500,7 +451,7 @@ bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float text
 	return true;
 }
 
-bool ApplicationClass::RenderRefractionToTexture()
+/*bool ApplicationClass::RenderRefractionToTexture()
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix;
 	XMFLOAT4 clipPlane;
@@ -539,9 +490,10 @@ bool ApplicationClass::RenderRefractionToTexture()
 	m_Direct3D->ResetViewport();
 
 	return true;
-}
+}*/
 
-bool ApplicationClass::RenderReflectionToTexture(/*float rotation*/)
+/*
+bool ApplicationClass::RenderReflectionToTexture(/*float rotation#1#)
 {
 	XMMATRIX worldMatrix, reflectionViewMatrix, projectionMatrix;
 	bool result;
@@ -551,7 +503,7 @@ bool ApplicationClass::RenderReflectionToTexture(/*float rotation*/)
 	m_ReflectionTexture->ClearRenderTarget(m_Direct3D->GetDeviceContext(), 0.0f, 0.0f, 0.0f, 1.0f);
 	
 	/*m_Camera->SetPosition(5.0f, 0.0f, -10.0f);
-	m_Camera->SetRotation(0.0f, -22.6f, 0.0f);*/
+	m_Camera->SetRotation(0.0f, -22.6f, 0.0f);#1#
 	
 	// 수면 높이로 반사 뷰 행렬을 만든다(카메라를 수면 기준으로 뒤집음).
 	m_Camera->RenderReflection(m_waterHeight);
@@ -580,6 +532,7 @@ bool ApplicationClass::RenderReflectionToTexture(/*float rotation*/)
 	
 	return true;
 }
+*/
 
 /*
 bool ApplicationClass::UpdateRenderCountString(int renderCount)
@@ -605,7 +558,6 @@ bool ApplicationClass::UpdateRenderCountString(int renderCount)
 }
 */
 
-/*
 bool ApplicationClass::RenderSceneToTexture(float rotation)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix;
@@ -614,10 +566,6 @@ bool ApplicationClass::RenderSceneToTexture(float rotation)
 	// 렌더 타깃을 렌더 텍스처로 설정하고 지운다.
 	m_RenderTexture->SetRenderTarget(m_Direct3D->GetDeviceContext());
 	m_RenderTexture->ClearRenderTarget(m_Direct3D->GetDeviceContext(),0.0f, 0.5f, 1.0f, 1.0f);
-	
-	// 큐브를 바라볼 카메라의 위치를 설정한다.
-	m_Camera->SetPosition(0.0f, 0.0f, -5.0f);
-	m_Camera->Render();
 	
 	// 행렬들을 가져온다.
 	m_Direct3D->GetWorldMatrix(worldMatrix);
@@ -642,4 +590,3 @@ bool ApplicationClass::RenderSceneToTexture(float rotation)
 	
 	return true;
 }
-*/

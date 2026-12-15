@@ -14,6 +14,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_ReflectionShader = 0;
     m_RefractionShader = 0;
     m_WaterShader = 0;
+    m_GlassShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -136,11 +137,28 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
         return false;
     }
     
+    // 유리/얼음 셰이더 객체를 생성하고 초기화한다.
+    m_GlassShader = new GlassShaderClass;
+
+    result = m_GlassShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 유리/얼음 셰이더 객체를 해제한다.
+    if (m_GlassShader)
+    {
+        m_GlassShader->Shutdown();
+        delete m_GlassShader;
+        m_GlassShader = 0;
+    }
+    
     // 물 셰이더 객체를 해제한다.
     if (m_WaterShader)
     {
@@ -402,6 +420,21 @@ bool ShaderManagerClass::RenderWaterShader(ID3D11DeviceContext* deviceContext, i
     bool result;
     
     result = m_WaterShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, reflectionMatrix, reflectionTexture, refractionTexture, normalTexture, waterTranslation, reflectRefractScale);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderGlassShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix, ID3D11ShaderResourceView* colorTexture,
+    ID3D11ShaderResourceView* normalTexture, ID3D11ShaderResourceView* refractionTexture, float refractionScale)
+{
+    bool result;
+    
+    result = m_GlassShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, colorTexture,
+        normalTexture, refractionTexture, refractionScale);
     if(!result)
     {
         return false;
