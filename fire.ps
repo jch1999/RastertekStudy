@@ -1,0 +1,87 @@
+////////////////////////////////////////////////////////////////////////////////
+// Filename: fire.ps
+////////////////////////////////////////////////////////////////////////////////
+
+/////////////
+// GLOBALS //
+/////////////
+Texture2D fireTexture : register(t0);
+Texture2D noiseTexture : register(t1);
+Texture2D alphaTexture : register(t2);
+SamplerState SampleTypeWrap : register(s0);
+SamplerState SampleTypeClamp : register(s1);
+
+cbuffer DistortionBuffer
+{
+    float2 distortion1;
+    float2 distortion2;
+    float2 distortion3;
+    float distortionScale;
+    float distortionBias;
+};
+
+//////////////
+// TYPEDEFS //
+//////////////
+struct PixelInputType
+{
+	float4 position : SV_POSITION;
+	float2 tex : TEXCOORD0;
+	float2 texCoords1 : TEXCOORD1;
+	float2 texCoords2 : TEXCOORD2;
+	float2 texCoords3 : TEXCOORD3;
+};
+
+////////////////////////////////////////////////////////////////////////////////
+// Pixel Shader
+////////////////////////////////////////////////////////////////////////////////
+float4 FirePixelShader(PixelInputType input) : SV_TARGET
+{
+    float4 noise1;
+    float4 noise2;
+    float4 noise3;
+    float4 finalNoise;
+    float perturb;
+    float2 noiseCoords;
+    float4 fireColor;
+    float4 alphaColor;
+    
+    // 같은 노이즈 텍스처를 세 좌표로 샘플해 세 개의 노이즈를 언는다.
+    noise1 = noiseTexture.Sample(SampleTypeWrap, input.texCoords1);
+    noise2 = noiseTexture.Sample(SampleTypeWrap, input.texCoords2);
+    noise3 = noiseTexture.Sample(SampleTypeWrap, input.texCoords3);
+    
+    // (0, 1) -> (-1, 1) 범위로 옮긴다(불에 가까운 노이즈가 됨).
+    noise1 = (noise1 - 0.5f) * 2.0f;
+    noise2 = (noise2 - 0.5f) * 2.0f;
+    noise3 = (noise3 - 0.5f) * 2.0f;
+    
+    // x, y를 각자 다른 왜곡값으로 줄인 뒤 셋을 합쳐 최종 노이즈를 만든다.
+    noise1.xy = noise1.xy * distortion1.xy;
+    noise2.xy = noise2.xy * distortion2.xy;
+    noise3.xy = noise3.xy * distortion3.xy;
+    
+    // 세 결과를 합쳐 최종 노이즈
+    finalNoise = noise1 + noise2 + noise3;
+    
+    // 왜곡 스케일과 바이어스 값으로 입력 텍스처 Y 좌표를 뒤흔든다.
+    // 텍스처 위쪽으로 갈수록 요동이 강해져 불꽃 윗부분이 일렁이는 효과가 난다.
+    perturb = ((1.0f - input.tex.y) * distortionScale) + distortionBias;
+    
+    // 퍼티브된 노이즈로 샘플 좌표를 만든다.
+    noiseCoords.xy = (finalNoise.xy * perturb) + input.tex.xy;
+    
+    // 뒤흔들리고 왜곡된 텍스처 샘프링 좌표로 불 텍스처에서 색을 샘플링한다.
+    // 불꽆이 반대편으로 감기지 않도록 랩 대신 클램프 샘플 상태로 사용한다.
+    fireColor = fireTexture.Sample(SampleTypeClamp, noiseCoords.xy);
+    
+    // 뒤흔들리고 왜곡된 텍스처 샘플링 좌표로 알파 텍스처에서 알파 값을 샘플링한다.
+    // 불의 투명도에 사용된다.
+    // 불꽆이 반대편으로 감기지 않도록 랩 대신 클램프 샘플 상태로 사용한다.
+    alphaColor = alphaTexture.Sample(SampleTypeClamp, noiseCoords.xy);
+     
+     // 퍼티브된 알파를 불색의 알파 채널로 -> 블렌딩이 나머지를 처리.
+     fireColor.a = alphaColor;
+     
+    return fireColor;
+}

@@ -50,7 +50,7 @@ public:
 	bool Frame(InputClass*);
 
 private:
-	bool Render(float/*, float, float*/);
+	bool Render(/*float, float, float*/);
 	// bool UpdateRenderCountString(int);
 	bool RenderSceneToTexture(float);
 	/*bool RenderReflectionToTexture();
@@ -59,7 +59,7 @@ private:
 private:
 	D3DClass* m_Direct3D;
 	CameraClass* m_Camera;
-	ModelClass* m_Model, *m_WindowModel;
+	ModelClass* m_Model/*, *m_WindowModel*/;
 	LightClass* m_Light;
 	ShaderManagerClass* m_ShaderManager;
 	// FontClass* m_Font;

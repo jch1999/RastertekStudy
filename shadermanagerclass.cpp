@@ -15,6 +15,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_RefractionShader = 0;
     m_WaterShader = 0;
     m_GlassShader = 0;
+    m_FireShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -146,11 +147,28 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
         return false;
     }
     
+    // 불 셰이더 객체를 생성하고 초기화한다.
+    m_FireShader = new FireShaderClass;
+
+    result = m_FireShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 불 셰이더 객체를 해제한다.
+    if (m_FireShader)
+    {
+        m_FireShader->Shutdown();
+        delete m_FireShader;
+        m_FireShader = 0;
+    }
+    
     // 유리/얼음 셰이더 객체를 해제한다.
     if (m_GlassShader)
     {
@@ -435,6 +453,24 @@ bool ShaderManagerClass::RenderGlassShader(ID3D11DeviceContext* deviceContext, i
     
     result = m_GlassShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, colorTexture,
         normalTexture, refractionTexture, refractionScale);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderFireShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix,
+                             ID3D11ShaderResourceView* fireTexture, ID3D11ShaderResourceView* noiseTexture, ID3D11ShaderResourceView* alphaTexture, float frameTime,
+                             XMFLOAT3 scrollSpeeds, XMFLOAT3 scales, XMFLOAT2 distortion1, XMFLOAT2 distortion2, XMFLOAT2 distortion3, 
+                             float distortionScale, float distortionBias)
+{
+    bool result;
+    
+    // 렌더링에 사용할 셰이더 매개변수를 설정한다.
+    result = m_FireShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, fireTexture, noiseTexture, alphaTexture, frameTime,
+                                 scrollSpeeds, scales, distortion1, distortion2, distortion3, distortionScale, distortionBias);
     if(!result)
     {
         return false;

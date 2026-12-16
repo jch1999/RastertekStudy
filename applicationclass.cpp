@@ -68,10 +68,10 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Camera->GetViewMatrix(m_baseViewMatrix);
 	
 	// 도델 및 텍스처 파일 이름을 설정한다.
-	strcpy_s(modelFileName1, "data/cube.txt");
-	strcpy_s(textureFileName1, "data/ice01.tga");
-	strcpy_s(textureFileName2, "data/icebump01.tga");
-	strcpy_s(textureFileName3, "data/spec02.tga");
+	strcpy_s(modelFileName1, "data/square.txt");
+	strcpy_s(textureFileName1, "data/fire01.tga");
+	strcpy_s(textureFileName2, "data/noise01.tga");
+	strcpy_s(textureFileName3, "data/alpha01.tga");
 	
 	// 모델 객체를 생성하고 초기화한다.
 	m_Model = new ModelClass;
@@ -83,7 +83,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 		return false;
 	}
 	
-	// window model을 위한 모델 파일 이름들을 설정한다.
+	/*// window model을 위한 모델 파일 이름들을 설정한다.
 	strcpy_s(modelFileName1, "data/square.txt");
 
 	// window model을 위한 텍스처 파일 이름들을 설정한다.
@@ -96,7 +96,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	{
 		MessageBox(hwnd, L"Could not initialize the window model object.", L"Error", MB_OK);
 		return false;
-	}
+	}*/
 	
 	// 빛 객체를 생성하고 초기화한다.
 	m_Light = new LightClass;
@@ -281,13 +281,6 @@ void ApplicationClass::Shutdown()
 	}
 	
 	// model 객체 해제
-	if (m_WindowModel)
-	{
-		m_WindowModel->Shutdown();
-		delete m_WindowModel;
-		m_WindowModel = 0;
-	}
-	
 	if (m_Model)
 	{
 		m_Model->Shutdown();
@@ -349,18 +342,18 @@ bool ApplicationClass::Frame(InputClass* Input)
 	}*/
 	
 	// 큐브 회전값을 매 프레임 갱신.
-	rotation -= 0.0174532925f * 0.25f;
+	/*rotation -= 0.0174532925f * 0.25f;
 	if(rotation < 0.0f)
 	{
 		rotation += 360.0f;
-	}
+	}*/
 	
 	// 같은 rotation을 두 함수에 넘겨 굴절 텍스처와 화면 큐브의 회전을 일치시킨다.
-	result = RenderSceneToTexture(rotation);
+	/*result = RenderSceneToTexture(rotation);
 	if (!result)
 	{
 		return false;
-	}
+	}*/
 	
 	/*// 물의 위치(노멀맵 스크롤)를 매 프레임 갱신해 움직임을 만든다.
 	m_waterTranslation += 0.001f;
@@ -383,7 +376,7 @@ bool ApplicationClass::Frame(InputClass* Input)
 	}*/
 
 	// 최종 그래픽 씬을 백버퍼에 렌더한다.
-	result = Render(rotation/*, m_modelPositionZ, textureTranslation*/);
+	result = Render(/*rotation, m_modelPositionZ, textureTranslation*/);
 	if(!result)
 	{
 		return false;
@@ -393,15 +386,37 @@ bool ApplicationClass::Frame(InputClass* Input)
 }
 
 
-bool ApplicationClass::Render(float rotation/*, float modelPositionZ, float textureTranslation*/)
+bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float textureTranslation*/)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;
-	XMMATRIX rotationMatrix, translationMatrix, reflectionViewMatrix;
+	// XMMATRIX rotationMatrix, translationMatrix, reflectionViewMatrix;
+	XMFLOAT3 scrollSpeeds, scales;
+	XMFLOAT2 distortion1, distortion2, distortion3;
+	float distortionScale, distortionBias;
 	bool result;
-	float refractionScale;
+	static float frameTime = 0.0f;
 	
-	// 유리는 굴절 세기를 낮게(0.01f). 얼음이면 0.1f로 올린다.
-	refractionScale = 0.05f;
+	// 매 프레임 시간 증가 -> 노이즈 스크롤. (FPS 60 고정 가정; 아니면 시간차로 보정 필요)
+	frameTime += 0.01f;
+	if (frameTime >= 1000.0f)
+	{
+		frameTime -= 1000.0f;
+	}
+	
+	// 세 노이즈이 스크롤 속도/스케일(옥타브)/왜곡값을 한 곳에 모아 튜닝하기 쉽게 둔다.
+	scrollSpeeds = XMFLOAT3(1.3f, 2.1f, 2.3f);
+	
+	// 세 가지 노이즈 옥타브 텍스처를 만들 때 쓸 세 스케일을 설정한다.
+	scales = XMFLOAT3(1.0f, 2.0f, 3.0f);
+	
+	// 세 노이즈 텍스처 각각의 x/y 왜곡 계수를 설정한다.
+	distortion1 = XMFLOAT2(0.1f, 0.2f);
+	distortion2 = XMFLOAT2(0.1f, 0.3f);
+	distortion3 = XMFLOAT2(0.1f, 0.1f);
+	
+	// 텍스처 좌표 샘플링 요동의 스케일과 바이어스.
+	distortionScale = 0.8f;
+	distortionBias = 0.5f;
 	
 	// 씬 시작을 위해 버퍼 비우기
 	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
@@ -419,32 +434,23 @@ bool ApplicationClass::Render(float rotation/*, float modelPositionZ, float text
 	m_Direct3D->GetOrthoMatrix(orthoMatrix);
 	
 	// 큐브가 회전하도록 회전 값으로 월드 행렬을 회전시킨다.
-	worldMatrix = XMMatrixRotationY(rotation); 
+	// worldMatrix = XMMatrixRotationY(rotation); 
 	
-	// ground model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
+	// 알파 블렌딩 켜고 → 불 셰이더로 square 렌더 → 블렌딩 끄기.
+	m_Direct3D->EnableAlphaBlending();
+	
+	// model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
 	m_Model->Render(m_Direct3D->GetDeviceContext());
 	
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(),
-		worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0));
+	result = m_ShaderManager->RenderFireShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(),
+		worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),m_Model->GetTexture(1), m_Model->GetTexture(2),
+		frameTime, scrollSpeeds, scales, distortion1, distortion2, distortion3, distortionScale, distortionBias);
 	if (!result)
 	{
 		return false;
 	}
 	
-	
-	// 창(유리) 모델을 렌더링할 뒤쪽 위치로 이동한다.
-	worldMatrix = XMMatrixTranslation(0.0f, 0.0f, -1.5f);
-
-	// 창 모델을 글래스 셰이더로: 색(0)·노멀(1)·굴절 RTT·refractionScale.
-	m_WindowModel->Render(m_Direct3D->GetDeviceContext());
-	
-	result = m_ShaderManager->RenderGlassShader(m_Direct3D->GetDeviceContext(), m_WindowModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_WindowModel->GetTexture(0),
-								   m_WindowModel->GetTexture(1), m_RenderTexture->GetShaderResourceView(), refractionScale);
-	if (!result)
-	{
-		return false;
-	}
-	
+	m_Direct3D->DisableAlphaBlending();
 	// 씬에 랜더된 씬을 투영하기
 	m_Direct3D->EndScene();
 

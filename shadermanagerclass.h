@@ -19,6 +19,7 @@
 #include "watershaderclass.h"
 #include "refractionshaderclass.h"
 #include "glassshaderclass.h"
+#include "fireshaderclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ShaderManagerClass
@@ -46,7 +47,8 @@ public:
     bool RenderWaterShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, float, float);
     bool RenderGlassShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, 
                     ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, float);
-
+    bool RenderFireShader(ID3D11DeviceContext*, int, XMMATRIX, XMMATRIX, XMMATRIX, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, ID3D11ShaderResourceView*, float,
+                XMFLOAT3, XMFLOAT3, XMFLOAT2, XMFLOAT2, XMFLOAT2, float, float);
 
 private:
     TextureShaderClass* m_TextureShader;
@@ -62,4 +64,5 @@ private:
     RefractionShaderClass* m_RefractionShader;
     WaterShaderClass* m_WaterShader;
     GlassShaderClass* m_GlassShader;
+    FireShaderClass* m_FireShader;
 };
