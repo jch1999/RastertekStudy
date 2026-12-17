@@ -13,16 +13,18 @@ ApplicationClass::ApplicationClass()
 	m_Light = 0;
 	m_ShaderManager = 0;
 	
+	m_FloorModel = 0;
+	m_BillboardModel = 0;
 	// m_Font = 0;
 	// m_RenderCountString = 0;
 	// m_ModelList = 0;
 	// m_Timer = 0;
-	// m_Position = 0;
+	m_Position = 0;
 	// m_Frustum = 0;
 	// m_DisplayPlane = 0;
-	m_ReflectionTexture = 0;
+	/*m_ReflectionTexture = 0;
 	m_RefractionTexture = 0;
-	m_RenderTexture = 0;
+	m_RenderTexture = 0;*/
 	m_modelPositionZ = 0.0f;
 }
 
@@ -68,35 +70,32 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_Camera->GetViewMatrix(m_baseViewMatrix);
 	
 	// 도델 및 텍스처 파일 이름을 설정한다.
-	strcpy_s(modelFileName1, "data/square.txt");
-	strcpy_s(textureFileName1, "data/fire01.tga");
+	strcpy_s(modelFileName1, "data/floor.txt");
+	strcpy_s(textureFileName1, "data/grid01.tga");
 	strcpy_s(textureFileName2, "data/noise01.tga");
 	strcpy_s(textureFileName3, "data/alpha01.tga");
 	
 	// 모델 객체를 생성하고 초기화한다.
-	m_Model = new ModelClass;
+	m_FloorModel   = new ModelClass;
 
-	result = m_Model->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
+	result = m_FloorModel  ->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
 	if (!result)
 	{
 		MessageBox(hwnd, L"Could not initialize the cube model object.", L"Error", MB_OK);
 		return false;
 	}
 	
-	/*// window model을 위한 모델 파일 이름들을 설정한다.
 	strcpy_s(modelFileName1, "data/square.txt");
+	strcpy_s(textureFileName1, "data/tree_billboard_generated.tga");
+	
+	m_BillboardModel   = new ModelClass;
 
-	// window model을 위한 텍스처 파일 이름들을 설정한다.
-	strcpy_s(textureFileName1, "data/glass01.tga");
-	strcpy_s(textureFileName2, "data/normal03.tga");
-	m_WindowModel = new ModelClass;
-
-	result = m_WindowModel->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
+	result = m_BillboardModel  ->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
 	if (!result)
 	{
-		MessageBox(hwnd, L"Could not initialize the window model object.", L"Error", MB_OK);
+		MessageBox(hwnd, L"Could not initialize the cube model object.", L"Error", MB_OK);
 		return false;
-	}*/
+	}
 	
 	// 빛 객체를 생성하고 초기화한다.
 	m_Light = new LightClass;
@@ -141,7 +140,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	m_ModelList = new ModelListClass;
 	m_ModelList->Initialize(1);*/
 	
-	/*// timer 객체를 생성하고 초기화한다.
+	// timer 객체를 생성하고 초기화한다.
 	m_Timer = new TimerClass;
 
 	result = m_Timer->Initialize();
@@ -152,12 +151,13 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	
 	// position class 객체를 생성한다.
 	m_Position = new PositionClass;
+	m_Position->SetPosition(0.0f, 1.5f, -11.0f);
 	
-	// frustum class 객체를 생성한다.
+	/*// frustum class 객체를 생성한다.
 	m_Frustum = new FrustumClass;*/
 	
 	// render to texture 객체를 생성하고 초기화한다.
-	m_ReflectionTexture = new RenderTextureClass;
+	/*m_ReflectionTexture = new RenderTextureClass;
 
 	result = m_ReflectionTexture->Initialize(m_Direct3D->GetDevice(), 256, 256, SCREEN_DEPTH, SCREEN_NEAR, 1);
 	if(!result)
@@ -179,13 +179,7 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	if(!result)
 	{
 		return false;
-	}
-	
-	// 물의 높이를 설정한다.
-	m_waterHeight = 2.75f;
-	
-	// 물의 위치를 설정한다.
-	m_waterTranslation = 0.0f;
+	}*/
 	
 	return true;
 }
@@ -197,7 +191,7 @@ void ApplicationClass::Shutdown()
 	{
 		delete m_Frustum;
 		m_Frustum = 0;
-	}
+	}*/
 	
 	// position 객체를 해제한다.
 	if(m_Position)
@@ -213,7 +207,7 @@ void ApplicationClass::Shutdown()
 		m_Timer = 0;
 	}
 	
-	if(m_Font)
+	/*if(m_Font)
 	{
 		m_Font->Shutdown();
 		delete m_Font;
@@ -228,7 +222,7 @@ void ApplicationClass::Shutdown()
 	}*/
 	
 	// render to texture 객체를 해제한다.
-	if(m_RenderTexture)
+	/*if(m_RenderTexture)
 	{
 		m_RenderTexture->Shutdown();
 		delete m_RenderTexture;
@@ -247,7 +241,7 @@ void ApplicationClass::Shutdown()
 		m_ReflectionTexture->Shutdown();
 		delete m_ReflectionTexture;
 		m_ReflectionTexture = 0;
-	}
+	}*/
 	
 	/*// model list 객체를 해제한다.
 	if(m_ModelList)
@@ -281,11 +275,18 @@ void ApplicationClass::Shutdown()
 	}
 	
 	// model 객체 해제
-	if (m_Model)
+	if (m_BillboardModel  )
 	{
-		m_Model->Shutdown();
-		delete m_Model;
-		m_Model = 0;
+		m_BillboardModel  ->Shutdown();
+		delete m_BillboardModel  ;
+		m_BillboardModel   = 0;
+	}
+	
+	if (m_FloorModel )
+	{
+		m_FloorModel ->Shutdown();
+		delete m_FloorModel ;
+		m_FloorModel  = 0;
 	}
 	
 	// Camera 객체 해제
@@ -309,11 +310,11 @@ void ApplicationClass::Shutdown()
 bool ApplicationClass::Frame(InputClass* Input)
 {
 	static float rotation = 0.0f;
-	// float rotationY;
+	float positionX, positionY, positionZ;
 	bool result, keyDown;
-	static float textureTranslation = 0.0f;
 	
-	// m_Timer->Frame();
+	// 시스템 통계를 갱신한다.
+	m_Timer->Frame();
 	
 	// 사용자가 종료를 원해 ESC를 눌렀는지 확인한다.
 	if(Input->IsEscapePressed())
@@ -322,11 +323,12 @@ bool ApplicationClass::Frame(InputClass* Input)
 	}
 	
 	// frame time for calculating the updated position를 설정한다.
-	// m_Position->SetFrameTime(m_Timer->GetTime());
+	m_Position->SetFrameTime(m_Timer->GetTime());
 	
 	// 좌우 방향키가 눌렸는지 확인하고, 눌렸으면 카메라를 그에 맞게 회전한다.
 	keyDown = Input->IsLeftArrowPressed();
 	// m_Position->TurnLeft(keyDown);
+	m_Position->MoveLeft(keyDown);
 	/*if (keyDown)
 	{
 		m_modelPositionZ -= 0.05f;
@@ -335,6 +337,7 @@ bool ApplicationClass::Frame(InputClass* Input)
 	
 	keyDown = Input->IsRightArrowPressed();
 	// m_Position->TurnRight(keyDown);
+	m_Position->MoveRight(keyDown);
 	/*if (keyDown)
 	{
 		m_modelPositionZ += 0.05f;
@@ -355,26 +358,13 @@ bool ApplicationClass::Frame(InputClass* Input)
 		return false;
 	}*/
 	
-	/*// 물의 위치(노멀맵 스크롤)를 매 프레임 갱신해 움직임을 만든다.
-	m_waterTranslation += 0.001f;
-	if(m_waterTranslation > 1.0f)
-	{
-		m_waterTranslation -= 1.0f;
-	}
+	// 현재 뷰포인트 위치를 얻는다
+	m_Position->GetPosition(positionX, positionY, positionZ);
+
+	// position of the camera를 설정한다.
+	m_Camera->SetPosition(positionX, positionY, positionZ);
+	m_Camera->Render();
 	
-	// 1) 굴절을 텍스처로  2) 반사를 텍스처로  3) 씬+물을 백버퍼로.
-	result = RenderRefractionToTexture();
-	if(!result)
-	{
-		return false;
-	}
-
-	result = RenderReflectionToTexture();
-	if(!result)
-	{
-		return false;
-	}*/
-
 	// 최종 그래픽 씬을 백버퍼에 렌더한다.
 	result = Render(/*rotation, m_modelPositionZ, textureTranslation*/);
 	if(!result)
@@ -388,35 +378,19 @@ bool ApplicationClass::Frame(InputClass* Input)
 
 bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float textureTranslation*/)
 {
-	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix;
-	// XMMATRIX rotationMatrix, translationMatrix, reflectionViewMatrix;
-	XMFLOAT3 scrollSpeeds, scales;
-	XMFLOAT2 distortion1, distortion2, distortion3;
-	float distortionScale, distortionBias;
+	XMMATRIX worldMatrix, viewMatrix, projectionMatrix, orthoMatrix, translateMatrix;
+	XMFLOAT3 cameraPosition, modelPosition;
+	double angle;
+	float pi, rotation;
 	bool result;
-	static float frameTime = 0.0f;
+	/*static float frameTime = 0.0f;
 	
 	// 매 프레임 시간 증가 -> 노이즈 스크롤. (FPS 60 고정 가정; 아니면 시간차로 보정 필요)
 	frameTime += 0.01f;
 	if (frameTime >= 1000.0f)
 	{
 		frameTime -= 1000.0f;
-	}
-	
-	// 세 노이즈이 스크롤 속도/스케일(옥타브)/왜곡값을 한 곳에 모아 튜닝하기 쉽게 둔다.
-	scrollSpeeds = XMFLOAT3(1.3f, 2.1f, 2.3f);
-	
-	// 세 가지 노이즈 옥타브 텍스처를 만들 때 쓸 세 스케일을 설정한다.
-	scales = XMFLOAT3(1.0f, 2.0f, 3.0f);
-	
-	// 세 노이즈 텍스처 각각의 x/y 왜곡 계수를 설정한다.
-	distortion1 = XMFLOAT2(0.1f, 0.2f);
-	distortion2 = XMFLOAT2(0.1f, 0.3f);
-	distortion3 = XMFLOAT2(0.1f, 0.1f);
-	
-	// 텍스처 좌표 샘플링 요동의 스케일과 바이어스.
-	distortionScale = 0.8f;
-	distortionBias = 0.5f;
+	}*/
 	
 	// 씬 시작을 위해 버퍼 비우기
 	m_Direct3D->BeginScene(0.0f, 0.0f, 0.0f, 1.0f);
@@ -433,18 +407,49 @@ bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float text
 	m_Direct3D->GetProjectionMatrix(projectionMatrix);
 	m_Direct3D->GetOrthoMatrix(orthoMatrix);
 	
-	// 큐브가 회전하도록 회전 값으로 월드 행렬을 회전시킨다.
-	// worldMatrix = XMMatrixRotationY(rotation); 
+	
+	// floor model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
+	m_FloorModel->Render(m_Direct3D->GetDeviceContext());
+	
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_FloorModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix,
+		m_FloorModel->GetTexture(0));
+	if (!result)
+	{
+		return false;
+	}
+	
+	
+	// 카메라의 현재 위치를 가져온다(빌보드가 향할 기준).
+	cameraPosition = m_Camera->GetPosition();
+	
+	// 빌보드 모델의 위치를 정한다.
+	modelPosition.x = 0.0f;
+	modelPosition.y = 1.5f;
+	modelPosition.z = 0.0f;
+	
+	// atan(아크 탄젠트)으로 카메라를 향하는데 필요한 회전각을 구한다.
+	pi = 3.14159265358979323846f;
+	angle = atan2(modelPosition.x - cameraPosition.x, modelPosition.y - modelPosition.z) * (180.0f / pi);
+	
+	// 회전각을 라디안으로 변환한다.
+	rotation = (float)angle * 0.0174532925f;
+	
+	// 원점에서 빌보드를 회전시키는 행렬을 만든다.
+	worldMatrix = XMMatrixRotationY(rotation); 
+	
+	// 빌보드 위치로 옮기는 이동 행렬을 만든다.
+	translateMatrix = XMMatrixTranslation(modelPosition.x, modelPosition.y, modelPosition.z);
+	
+	// 회전 이동을 결합해 최종 월드 행렬을 만든다.(항상 카메라를 향함).
+	worldMatrix = XMMatrixMultiply(worldMatrix, translateMatrix);
 	
 	// 알파 블렌딩 켜고 → 불 셰이더로 square 렌더 → 블렌딩 끄기.
 	m_Direct3D->EnableAlphaBlending();
 	
-	// model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_Model->Render(m_Direct3D->GetDeviceContext());
+	// billboard model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
+	m_BillboardModel->Render(m_Direct3D->GetDeviceContext());
 	
-	result = m_ShaderManager->RenderFireShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(),
-		worldMatrix, viewMatrix, projectionMatrix, m_Model->GetTexture(0),m_Model->GetTexture(1), m_Model->GetTexture(2),
-		frameTime, scrollSpeeds, scales, distortion1, distortion2, distortion3, distortionScale, distortionBias);
+	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_BillboardModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_BillboardModel->GetTexture(0));
 	if (!result)
 	{
 		return false;
@@ -564,6 +569,7 @@ bool ApplicationClass::UpdateRenderCountString(int renderCount)
 }
 */
 
+/*
 bool ApplicationClass::RenderSceneToTexture(float rotation)
 {
 	XMMATRIX worldMatrix, viewMatrix, projectionMatrix;
@@ -596,3 +602,4 @@ bool ApplicationClass::RenderSceneToTexture(float rotation)
 	
 	return true;
 }
+*/
