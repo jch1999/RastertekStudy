@@ -130,6 +130,7 @@
     <ClCompile Include="clipplaneshaderclass.cpp" />
     <ClCompile Include="colorshaderclass.cpp" />
     <ClCompile Include="d3dclass.cpp" />
+    <ClCompile Include="depthshaderclass.cpp" />
     <ClCompile Include="displayplaneclass.cpp" />
     <ClCompile Include="fireshaderclass.cpp" />
     <ClCompile Include="fogshaderclass.cpp" />
@@ -171,6 +172,7 @@
     <ClInclude Include="clipplaneshaderclass.h" />
     <ClInclude Include="colorshaderclass.h" />
     <ClInclude Include="d3dclass.h" />
+    <ClInclude Include="depthshaderclass.h" />
     <ClInclude Include="displayplaneclass.h" />
     <ClInclude Include="fireshaderclass.h" />
     <ClInclude Include="fogshaderclass.h" />
@@ -211,6 +213,8 @@
     <Content Include="color.ps" />
     <Content Include="color.vs" />
     <Content Include="data\stone01.tga" />
+    <Content Include="depth.ps" />
+    <Content Include="depth.vs" />
     <Content Include="fire.ps" />
     <Content Include="fire.vs" />
     <Content Include="fog.ps" />

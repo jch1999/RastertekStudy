@@ -59,12 +59,10 @@ private:
 private:
 	D3DClass* m_Direct3D;
 	CameraClass* m_Camera;
-	ModelClass* m_FloorModel, *m_BillboardModel;
+	ModelClass* m_Model;
 	LightClass* m_Light;
 	ShaderManagerClass* m_ShaderManager;
-	// FontClass* m_Font;
-	
-	// TextClass* m_RenderCountString;
+
 	// ModelListClass* m_ModelList;
 	TimerClass* m_Timer;
 	PositionClass* m_Position;
@@ -73,4 +71,6 @@ private:
 	// RenderTextureClass* m_ReflectionTexture, *m_RefractionTexture, *m_RenderTexture;
 	// DisplayPlaneClass* m_DisplayPlane;
 	float m_modelPositionZ;
+	const float SCREEN_DEPTH = 100.0f;
+	const float SCREEN_NEAR = 1.0f;
 };

@@ -12,7 +12,7 @@ using namespace std;
 ///////////////////////
 // MY CLASS INCLUDES //
 ///////////////////////
-#include "textureclass.h"
+// #include "textureclass.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: ModelClass
@@ -60,15 +60,15 @@ public:
     void Render(ID3D11DeviceContext*);
     
     int GetIndexCount();
-    ID3D11ShaderResourceView* GetTexture(int);
+    // ID3D11ShaderResourceView* GetTexture(int);
     
 private:
     bool InitializeBuffers(ID3D11Device*);
     void ShutdownBuffers();
     void RenderBuffers(ID3D11DeviceContext*);
     
-    bool LoadTextures(ID3D11Device*, ID3D11DeviceContext*, char*, char*, char*);
-    void ReleaseTextures();
+    // bool LoadTextures(ID3D11Device*, ID3D11DeviceContext*, char*, char*, char*);
+    // void ReleaseTextures();
     
     bool LoadModel(char* filename);
     void ReleaseModel();
@@ -79,6 +79,6 @@ private:
 private:
     ID3D11Buffer *m_vertexBuffer, *m_indexBuffer;
     int m_vertexCount, m_indexCount;
-	TextureClass* m_textures;
+	// TextureClass* m_textures;
     ModelType* m_model;
 };

@@ -8,7 +8,7 @@ ModelClass::ModelClass()
 {
     m_vertexBuffer = 0;
     m_indexBuffer = 0;
-    m_textures = 0;
+   //  m_textures = 0;
     m_model = 0;
 }
 
@@ -41,12 +41,12 @@ bool ModelClass::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceCon
         return false;
     }
     
-    // 이 모델을 위해 텍스처 로드
+    /*// 이 모델을 위해 텍스처 로드
     result = LoadTextures(device, deviceContext, textureFileName1, textureFileName2, textureFileName3);
     if (!result)
     {
         return false;
-    }
+    }*/
     
     return true;
 }
@@ -54,7 +54,7 @@ bool ModelClass::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceCon
 void ModelClass::Shutdown()
 {
     // 모델 텍스처 해제하기
-    ReleaseTextures();
+    // ReleaseTextures();
     
     // 버택스 & 인덱스 버퍼 셧다운
     ShutdownBuffers();
@@ -78,10 +78,10 @@ int ModelClass::GetIndexCount()
     return m_indexCount;
 }
 
-ID3D11ShaderResourceView* ModelClass::GetTexture(int index)
+/*ID3D11ShaderResourceView* ModelClass::GetTexture(int index)
 {
     return m_textures[index].GetTexture();
-}
+}*/
 
 bool ModelClass::InitializeBuffers(ID3D11Device* device)
 {
@@ -208,7 +208,7 @@ void ModelClass::RenderBuffers(ID3D11DeviceContext* deviceContext)
     return;
 }
 
-bool ModelClass::LoadTextures(ID3D11Device* device, ID3D11DeviceContext* deviceContext, char* fileName1, char* fileName2, char* fileName3)
+/*bool ModelClass::LoadTextures(ID3D11Device* device, ID3D11DeviceContext* deviceContext, char* fileName1, char* fileName2, char* fileName3)
 {
     bool result;
     
@@ -248,7 +248,7 @@ void ModelClass::ReleaseTextures()
         delete[] m_textures;
         m_textures = 0;
     }
-}
+}*/
 
 bool ModelClass::LoadModel(char* filename)
 {

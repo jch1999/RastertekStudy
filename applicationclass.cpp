@@ -13,8 +13,7 @@ ApplicationClass::ApplicationClass()
 	m_Light = 0;
 	m_ShaderManager = 0;
 	
-	m_FloorModel = 0;
-	m_BillboardModel = 0;
+	m_Model = 0;
 	// m_Font = 0;
 	// m_RenderCountString = 0;
 	// m_ModelList = 0;
@@ -76,21 +75,9 @@ bool ApplicationClass::Initialize(int screenWidth, int screenHeight, HWND hwnd)
 	strcpy_s(textureFileName3, "data/alpha01.tga");
 	
 	// 모델 객체를 생성하고 초기화한다.
-	m_FloorModel   = new ModelClass;
+	m_Model   = new ModelClass;
 
-	result = m_FloorModel  ->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
-	if (!result)
-	{
-		MessageBox(hwnd, L"Could not initialize the cube model object.", L"Error", MB_OK);
-		return false;
-	}
-	
-	strcpy_s(modelFileName1, "data/square.txt");
-	strcpy_s(textureFileName1, "data/tree_billboard_generated.tga");
-	
-	m_BillboardModel   = new ModelClass;
-
-	result = m_BillboardModel  ->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
+	result = m_Model  ->Initialize(m_Direct3D->GetDevice(), m_Direct3D->GetDeviceContext(), modelFileName1, textureFileName1, textureFileName2, textureFileName3);
 	if (!result)
 	{
 		MessageBox(hwnd, L"Could not initialize the cube model object.", L"Error", MB_OK);
@@ -275,18 +262,11 @@ void ApplicationClass::Shutdown()
 	}
 	
 	// model 객체 해제
-	if (m_BillboardModel  )
+	if (m_Model  )
 	{
-		m_BillboardModel  ->Shutdown();
-		delete m_BillboardModel  ;
-		m_BillboardModel   = 0;
-	}
-	
-	if (m_FloorModel )
-	{
-		m_FloorModel ->Shutdown();
-		delete m_FloorModel ;
-		m_FloorModel  = 0;
+		m_Model  ->Shutdown();
+		delete m_Model  ;
+		m_Model   = 0;
 	}
 	
 	// Camera 객체 해제
@@ -409,53 +389,14 @@ bool ApplicationClass::Render(/*float rotation, float modelPositionZ, float text
 	
 	
 	// floor model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_FloorModel->Render(m_Direct3D->GetDeviceContext());
+	m_Model->Render(m_Direct3D->GetDeviceContext());
 	
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_FloorModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix,
-		m_FloorModel->GetTexture(0));
+	result = m_ShaderManager->RenderDepthShader(m_Direct3D->GetDeviceContext(), m_Model->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix);
 	if (!result)
 	{
 		return false;
 	}
 	
-	
-	// 카메라의 현재 위치를 가져온다(빌보드가 향할 기준).
-	cameraPosition = m_Camera->GetPosition();
-	
-	// 빌보드 모델의 위치를 정한다.
-	modelPosition.x = 0.0f;
-	modelPosition.y = 1.5f;
-	modelPosition.z = 0.0f;
-	
-	// atan(아크 탄젠트)으로 카메라를 향하는데 필요한 회전각을 구한다.
-	pi = 3.14159265358979323846f;
-	angle = atan2(modelPosition.x - cameraPosition.x, modelPosition.y - modelPosition.z) * (180.0f / pi);
-	
-	// 회전각을 라디안으로 변환한다.
-	rotation = (float)angle * 0.0174532925f;
-	
-	// 원점에서 빌보드를 회전시키는 행렬을 만든다.
-	worldMatrix = XMMatrixRotationY(rotation); 
-	
-	// 빌보드 위치로 옮기는 이동 행렬을 만든다.
-	translateMatrix = XMMatrixTranslation(modelPosition.x, modelPosition.y, modelPosition.z);
-	
-	// 회전 이동을 결합해 최종 월드 행렬을 만든다.(항상 카메라를 향함).
-	worldMatrix = XMMatrixMultiply(worldMatrix, translateMatrix);
-	
-	// 알파 블렌딩 켜고 → 불 셰이더로 square 렌더 → 블렌딩 끄기.
-	m_Direct3D->EnableAlphaBlending();
-	
-	// billboard model의 정점·인덱스 버퍼를 그래픽 파이프라인에 올려 그릴 준비를 한다.
-	m_BillboardModel->Render(m_Direct3D->GetDeviceContext());
-	
-	result = m_ShaderManager->RenderTextureShader(m_Direct3D->GetDeviceContext(), m_BillboardModel->GetIndexCount(), worldMatrix, viewMatrix, projectionMatrix, m_BillboardModel->GetTexture(0));
-	if (!result)
-	{
-		return false;
-	}
-	
-	m_Direct3D->DisableAlphaBlending();
 	// 씬에 랜더된 씬을 투영하기
 	m_Direct3D->EndScene();
 

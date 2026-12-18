@@ -1,0 +1,46 @@
+////////////////////////////////////////////////////////////////////////////////
+// Filename: depth.ps
+////////////////////////////////////////////////////////////////////////////////
+
+//////////////
+// TYPEDEFS //
+//////////////
+struct PixelInputType
+{
+	float4 position : SV_POSITION;
+	float4 depthPosition : TEXTURE0;
+};
+
+////////////////////////////////////////////////////////////////////////////////
+// Pixel Shader
+////////////////////////////////////////////////////////////////////////////////
+float4 DepthPixelShader(PixelInputType input) : SV_TARGET
+{
+    float depthValue;
+    float4 color;
+    
+    // z를 동차좌표 w로 나눠 이 픽셀의 깊이값을 구한다.
+    depthValue = input.depthPosition.z / input.depthPosition.w;
+    
+    // 깊이값의 첫 90% 구간(= 근거리 정밀로 대부분)을 빨강으로.
+    if(depthValue <= 0.9f)
+    {
+        color = float4(1.0f, 0.0f, 0.0f, 1.0f);
+    }
+    
+    // 0.9 ~ 0.925의 아주 좁은 구간(정밀도로는 0.025%)을 초록으로
+    if(depthValue > 0.9f)
+    {
+        color = float4(0.0f, 1.0f, 0.0f, 1.0f);
+    }
+    
+    // 나머지(0.925 이상, 원거리 전부)를 파랑으로.
+    if(depthValue > 0.925f)
+    {
+        color = float4(0.0f, 0.0f, 1.0f, 1.0f);
+    }
+    
+    // color = float4(depthValue, depthValue, depthValue, 1.0);
+    
+    return color;
+};

@@ -16,6 +16,7 @@ ShaderManagerClass::ShaderManagerClass()
     m_WaterShader = 0;
     m_GlassShader = 0;
     m_FireShader = 0;
+    m_DepthShader = 0;
 }
 
 ShaderManagerClass::ShaderManagerClass(const ShaderManagerClass&)
@@ -156,11 +157,28 @@ bool ShaderManagerClass::Initialize(ID3D11Device* device, HWND hwnd)
         return false;
     }
     
+    // 깊이 셰이더 객체를 생성하고 초기화한다.
+    m_DepthShader = new DepthShaderClass;
+
+    result = m_DepthShader->Initialize(device, hwnd);
+    if(!result)
+    {
+        return false;
+    }
+    
     return true;
 }
 
 void ShaderManagerClass::Shutdown()
 {
+    // 깊이 셰이더 객체를 해제한다.
+    if (m_DepthShader)
+    {
+        m_DepthShader->Shutdown();
+        delete m_DepthShader;
+        m_DepthShader = 0;
+    }
+    
     // 불 셰이더 객체를 해제한다.
     if (m_FireShader)
     {
@@ -471,6 +489,20 @@ bool ShaderManagerClass::RenderFireShader(ID3D11DeviceContext* deviceContext, in
     // 렌더링에 사용할 셰이더 매개변수를 설정한다.
     result = m_FireShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix, fireTexture, noiseTexture, alphaTexture, frameTime,
                                  scrollSpeeds, scales, distortion1, distortion2, distortion3, distortionScale, distortionBias);
+    if(!result)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool ShaderManagerClass::RenderDepthShader(ID3D11DeviceContext* deviceContext, int indexCount, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix)
+{
+    bool result;
+    
+    // 렌더링에 사용할 셰이더 매개변수를 설정한다.
+    result = m_DepthShader->Render(deviceContext, indexCount, worldMatrix, viewMatrix, projectionMatrix);
     if(!result)
     {
         return false;
